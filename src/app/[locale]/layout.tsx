@@ -24,9 +24,10 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
-// Indic faces exist only in this locale layout, so English routes never see
-// them. preload:false keeps them off the critical path; each @font-face's
-// unicode-range makes the browser fetch only the woff2 matching glyphs on the
+// The --font-indic-sans variable class is applied only on locale routes, so
+// English pages never request an Indic woff2 (inert @font-face rules aside).
+// preload:false keeps them off the critical path; each @font-face's
+// unicode-range makes the browser fetch only the file matching glyphs on the
 // page — the other script's file is never requested. (`subsets` is omitted:
 // it only selects preload faces, which are disabled here.)
 const notoDevanagari = Noto_Sans_Devanagari({
