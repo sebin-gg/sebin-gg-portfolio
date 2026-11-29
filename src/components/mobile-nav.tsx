@@ -45,12 +45,14 @@ export function MobileNav({
   openLabel,
   closeLabel,
   resumeLabel,
+  className = "lg:hidden",
 }: {
   readonly items: readonly ResolvedNavItem[];
   readonly navLabel: string;
   readonly openLabel: string;
   readonly closeLabel: string;
   readonly resumeLabel: string;
+  readonly className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const label = open ? closeLabel : openLabel;
@@ -60,7 +62,7 @@ export function MobileNav({
   }
 
   return (
-    <div className="lg:hidden">
+    <div className={className}>
       <button
         type="button"
         aria-label={label}

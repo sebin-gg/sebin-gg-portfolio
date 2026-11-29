@@ -24,9 +24,9 @@ function ThemeToggleFallback() {
   );
 }
 
-function MobileNavFallback() {
+function MobileNavFallback({ className = "" }: { className?: string }) {
   return (
-    <span aria-hidden="true" className={buttonShell}>
+    <span aria-hidden="true" className={`${buttonShell} ${className}`}>
       <MenuIcon className="h-5 w-5" />
     </span>
   );
@@ -67,12 +67,14 @@ export function DeferredMobileNav({
   openLabel,
   closeLabel,
   resumeLabel,
+  className,
 }: {
   items: readonly ResolvedNavItem[];
   mobileLabel: string;
   openLabel: string;
   closeLabel: string;
   resumeLabel: string;
+  className?: string;
 }) {
   const ready = useIdle();
   return ready ? (
@@ -82,9 +84,10 @@ export function DeferredMobileNav({
       openLabel={openLabel}
       closeLabel={closeLabel}
       resumeLabel={resumeLabel}
+      className={className}
     />
   ) : (
-    <MobileNavFallback />
+    <MobileNavFallback className={className} />
   );
 }
 

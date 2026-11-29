@@ -10,12 +10,14 @@ import type { ResolvedNavItem } from "@/lib/navigation";
 export function DesktopNav({
   items,
   ariaLabel,
+  className = "hidden lg:block",
 }: {
   readonly items: readonly ResolvedNavItem[];
   readonly ariaLabel: string;
+  readonly className?: string;
 }) {
   return (
-    <nav aria-label={ariaLabel} className="hidden lg:block">
+    <nav aria-label={ariaLabel} className={className}>
       <ul className="flex items-center gap-1">
         {items.map((item) => (
           <li key={item.rawHref}>
