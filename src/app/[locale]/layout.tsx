@@ -41,6 +41,8 @@ const notoMalayalam = Noto_Sans_Malayalam({
   preload: false,
 });
 
+const INDIC_FONTS = { hi: notoDevanagari, ml: notoMalayalam } as const;
+
 interface LocaleLayoutProps {
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
@@ -171,14 +173,14 @@ function buildJsonLd(locale: string, title: string, description: string): JsonLd
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const locale = await requireLocaleParam(params);
   const dict = getDictionary(locale);
-  const indicFont = locale === "hi" ? notoDevanagari : notoMalayalam;
+  const indicFont = INDIC_FONTS[locale as keyof typeof INDIC_FONTS];
 
   const jsonLd = buildJsonLd(locale, dict.meta.title, dict.meta.description);
 
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} ${indicFont.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${indicFont?.variable ?? ""}`}
       suppressHydrationWarning
     >
       <head>
