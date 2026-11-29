@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Devanagari, Noto_Sans_Malayalam } from "next/font/google";
 import { links, profile, sameAs, siteUrl } from "@/lib/site";
-import { hreflangAlternates, localePath, SUPPORTED_LOCALES } from "@/lib/locale";
+import { hreflangAlternates, localePath, SUPPORTED_LOCALES, type Locale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { requireLocaleParam } from "@/app/[locale]/locale-params";
 import { ThemeInit } from "@/components/theme-init";
@@ -23,6 +23,29 @@ const geistMono = Geist_Mono({
   display: "swap",
   preload: false,
 });
+
+// The --font-indic-sans variable class is applied only on locale routes, so
+// English pages never request an Indic woff2 (inert @font-face rules aside).
+// preload:false keeps them off the critical path; each @font-face's
+// unicode-range makes the browser fetch only the file matching glyphs on the
+// page — the other script's file is never requested. (`subsets` is omitted:
+// it only selects preload faces, which are disabled here.)
+const notoDevanagari = Noto_Sans_Devanagari({
+  variable: "--font-indic-sans",
+  display: "swap",
+  preload: false,
+});
+
+const notoMalayalam = Noto_Sans_Malayalam({
+  variable: "--font-indic-sans",
+  display: "swap",
+  preload: false,
+});
+
+const INDIC_FONTS: Partial<Record<Locale, typeof notoDevanagari>> = {
+  hi: notoDevanagari,
+  ml: notoMalayalam,
+};
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -154,13 +177,14 @@ function buildJsonLd(locale: string, title: string, description: string): JsonLd
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const locale = await requireLocaleParam(params);
   const dict = getDictionary(locale);
+  const indicFont = INDIC_FONTS[locale];
 
   const jsonLd = buildJsonLd(locale, dict.meta.title, dict.meta.description);
 
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${indicFont?.variable ?? ""}`}
       suppressHydrationWarning
     >
       <head>

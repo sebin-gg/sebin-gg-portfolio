@@ -82,7 +82,9 @@
   --color-accent-ink: var(--accent-ink);
   --color-glow: var(--glow);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    var(--font-geist-sans), var(--font-indic-sans, ui-sans-serif), ui-sans-serif, system-ui,
+    sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
   --radius-sm: 8px;

@@ -72,6 +72,33 @@ test.describe("localized routes", () => {
     });
   }
 
+  test("locale routes apply a distinct font variable each; English applies none", async ({
+    page,
+  }) => {
+    const classListOf = async () =>
+      ((await page.locator("html").getAttribute("class")) ?? "").split(" ").filter(Boolean);
+
+    await page.goto("/");
+    const englishClasses = await classListOf();
+    const fontPreloads = await page.locator('link[rel="preload"][as="font"]').count();
+
+    const extras = new Set<string>();
+    for (const locale of LOCALES) {
+      await page.goto(`/${locale.code}`);
+      const classes = await classListOf();
+      // Every English font variable survives, plus exactly one locale face.
+      expect(classes).toEqual(expect.arrayContaining(englishClasses));
+      expect(classes).toHaveLength(englishClasses.length + 1);
+      const extra = classes.find((name) => !englishClasses.includes(name));
+      expect(extra).toBeTruthy();
+      extras.add(extra as string);
+      // Indic faces are never preloaded; unicode-range gates the download.
+      await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(fontPreloads);
+    }
+    // hi and ml must not share a face.
+    expect(extras.size).toBe(LOCALES.length);
+  });
+
   test("language switcher walks every locale and back", async ({ page }) => {
     const [first, second] = LOCALES;
     await page.goto("/");

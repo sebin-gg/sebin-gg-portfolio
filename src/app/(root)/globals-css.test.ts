@@ -32,6 +32,22 @@ describe("section fade-up animation", () => {
   });
 });
 
+describe("indic font stack", () => {
+  it("falls back per-glyph: Geist first, then the locale indic face, then system", () => {
+    const stack = css.match(/--font-sans:\s*([^;]+);/)?.[1] ?? "";
+    const geist = stack.indexOf("var(--font-geist-sans)");
+    const indic = stack.indexOf("var(--font-indic-sans");
+    const system = stack.indexOf("ui-sans-serif, system-ui");
+    expect(geist).toBeGreaterThanOrEqual(0);
+    expect(indic).toBeGreaterThan(geist);
+    expect(system).toBeGreaterThan(indic);
+  });
+
+  it("keeps a fallback inside the indic var() so English routes stay valid", () => {
+    expect(css).toMatch(/var\(--font-indic-sans,\s*[^)]+\)/);
+  });
+});
+
 describe("?motion=on load-in cue", () => {
   it("plays a one-shot page-enter animation on #main", () => {
     expect(css).toContain("@keyframes page-enter");
