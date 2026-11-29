@@ -61,7 +61,7 @@ export function DeferredThemeToggle({
   );
 }
 
-export function DeferredMobileNav({
+export const DeferredMobileNav = ({
   items,
   mobileLabel,
   openLabel,
@@ -75,7 +75,7 @@ export function DeferredMobileNav({
   closeLabel: string;
   resumeLabel: string;
   className?: string;
-}) {
+}) => {
   const ready = useIdle();
   return ready ? (
     <MobileNavWidget
@@ -89,7 +89,7 @@ export function DeferredMobileNav({
   ) : (
     <MobileNavFallback className={className} />
   );
-}
+};
 
 export function DeferredActiveSection({ ids }: { ids: string[] }) {
   const ready = useIdle();

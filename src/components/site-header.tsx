@@ -32,7 +32,7 @@ function responsiveHeaderClasses(locale: Locale) {
 }
 
 /** Tablet gets an icon-only résumé button; lg+ gets the labeled one. */
-function ResumeActions({
+const ResumeActions = ({
   shortLabel,
   downloadLabel,
   iconClassName,
@@ -42,7 +42,7 @@ function ResumeActions({
   readonly downloadLabel: string;
   readonly iconClassName: string;
   readonly labelClassName: string;
-}) {
+}) => {
   return (
     <>
       <a
@@ -64,16 +64,16 @@ function ResumeActions({
       </a>
     </>
   );
-}
+};
 
 /** Brand anchor: in-page jump on a home route, same-locale home elsewhere. */
-function BrandAnchor({
+const BrandAnchor = ({
   locale,
   currentPath,
 }: {
   readonly locale: Locale;
   readonly currentPath: string;
-}) {
+}) => {
   const href = isHomeRoute(currentPath) ? "#top" : localePath(locale, "/");
   return (
     <a
@@ -83,15 +83,15 @@ function BrandAnchor({
       Sebin Mathew<span className="text-accent">.</span>
     </a>
   );
-}
+};
 
-export function SiteHeader({
+export const SiteHeader = ({
   locale = DEFAULT_LOCALE,
   currentPath = "/",
 }: {
   readonly locale?: Locale;
   readonly currentPath?: string;
-}) {
+}) => {
   const dict = getDictionary(locale);
   const headerClasses = responsiveHeaderClasses(locale);
   const rawItems = localizedNavItems(dict, locale);
@@ -140,4 +140,4 @@ export function SiteHeader({
       <DeferredActiveSection ids={sectionIds} />
     </header>
   );
-}
+};
