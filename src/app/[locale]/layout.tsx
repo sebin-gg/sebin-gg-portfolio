@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Noto_Sans_Devanagari, Noto_Sans_Malayalam } from "next/font/google";
 import { links, profile, sameAs, siteUrl } from "@/lib/site";
-import { hreflangAlternates, localePath, SUPPORTED_LOCALES } from "@/lib/locale";
+import { hreflangAlternates, localePath, SUPPORTED_LOCALES, type Locale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { requireLocaleParam } from "@/app/[locale]/locale-params";
 import { ThemeInit } from "@/components/theme-init";
@@ -24,24 +24,27 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
-// Indic script faces ship only on locale routes and only the subset matching
-// the page's script: unicode-range keeps the browser from downloading the
-// other script's file, and preload:false keeps both out of the critical path.
+// Indic faces exist only in this locale layout, so English routes never see
+// them. preload:false keeps them off the critical path; each @font-face's
+// unicode-range makes the browser fetch only the woff2 matching glyphs on the
+// page — the other script's file is never requested. (`subsets` is omitted:
+// it only selects preload faces, which are disabled here.)
 const notoDevanagari = Noto_Sans_Devanagari({
   variable: "--font-indic-sans",
-  subsets: ["devanagari"],
   display: "swap",
   preload: false,
 });
 
 const notoMalayalam = Noto_Sans_Malayalam({
   variable: "--font-indic-sans",
-  subsets: ["malayalam"],
   display: "swap",
   preload: false,
 });
 
-const INDIC_FONTS = { hi: notoDevanagari, ml: notoMalayalam } as const;
+const INDIC_FONTS: Partial<Record<Locale, typeof notoDevanagari>> = {
+  hi: notoDevanagari,
+  ml: notoMalayalam,
+};
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -173,7 +176,7 @@ function buildJsonLd(locale: string, title: string, description: string): JsonLd
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const locale = await requireLocaleParam(params);
   const dict = getDictionary(locale);
-  const indicFont = INDIC_FONTS[locale as keyof typeof INDIC_FONTS];
+  const indicFont = INDIC_FONTS[locale];
 
   const jsonLd = buildJsonLd(locale, dict.meta.title, dict.meta.description);
 
