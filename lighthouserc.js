@@ -3,7 +3,12 @@
 module.exports = {
   ci: {
     collect: {
-      url: ["http://127.0.0.1:3100/", "http://127.0.0.1:3100/blog"],
+      url: [
+        "http://127.0.0.1:3100/",
+        "http://127.0.0.1:3100/blog",
+        "http://127.0.0.1:3100/hi",
+        "http://127.0.0.1:3100/ml",
+      ],
       numberOfRuns: 3,
       settings: {
         // Mobile emulation + simulated slow-4G throttling — the 2G/3G budget.

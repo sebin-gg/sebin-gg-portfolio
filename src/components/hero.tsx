@@ -59,7 +59,8 @@ function HighlightsCard({
           fill
           sizes="(min-width: 1024px) 18rem, (min-width: 640px) 44vw, calc(100vw - 3rem)"
           className="object-cover object-[center_40%]"
-          preload
+          fetchPriority="high"
+          loading="eager"
         />
       </div>
       <div className="relative p-5 sm:p-6">

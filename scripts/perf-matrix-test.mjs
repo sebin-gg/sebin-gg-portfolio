@@ -11,7 +11,9 @@
  */
 import { spawnPnpm } from "./lib/launch-pnpm.mjs";
 import { resolveBrowserBinary } from "./lib/browser-binary.mjs";
+import { spawn as spawnChild } from "node:child_process";
 import { existsSync } from "node:fs";
+import { createServer } from "node:net";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import puppeteer from "puppeteer-core";
@@ -149,31 +151,116 @@ const MATRIX = [
   },
 ];
 
-async function waitForServer(url, tries = 60) {
+async function assertPortAvailable(port) {
+  for (const host of ["127.0.0.1", "::1"]) {
+    await new Promise((resolvePromise, reject) => {
+      const probe = createServer();
+      probe.once("error", reject);
+      probe.listen({ host, port, exclusive: true }, () => {
+        probe.close((error) => (error ? reject(error) : resolvePromise()));
+      });
+    }).catch((error) => {
+      if (error.code === "EADDRINUSE") {
+        throw new Error(`Port ${port} is already in use; refusing to reuse an existing server.`);
+      }
+      if (host === "::1" && error.code === "EADDRNOTAVAIL") return;
+      throw error;
+    });
+  }
+}
+
+function throwIfServerExited(serverState) {
+  if (serverState.spawnError) {
+    throw new Error(`Could not start pnpm server: ${serverState.spawnError.message}`);
+  }
+  if (serverState.exit) {
+    const { code, signal } = serverState.exit;
+    throw new Error(
+      `pnpm start exited before port ${PORT} became ready (code ${code ?? "null"}, signal ${signal ?? "none"}). The server may have failed to bind.`,
+    );
+  }
+}
+
+async function waitForServer(url, serverState, tries = 60) {
   for (let i = 0; i < tries; i++) {
+    throwIfServerExited(serverState);
+    let response;
     try {
-      const res = await fetch(url);
-      if (res.ok) return;
+      response = await fetch(url, { signal: AbortSignal.timeout(1000) });
     } catch {
       /* not up yet */
+    }
+    throwIfServerExited(serverState);
+    if (response?.ok) {
+      // Give pnpm time to report an EADDRINUSE race after the initial probe.
+      await new Promise((r) => setTimeout(r, 100));
+      throwIfServerExited(serverState);
+      return;
     }
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error("Server failed to start on port " + PORT);
 }
 
-const server = spawnPnpm(["start", "--port", String(PORT)], { cwd: root, stdio: "ignore" });
+async function stopServerTree(server) {
+  if (!server.pid) return;
+
+  if (process.platform === "win32") {
+    const taskkill = spawnChild(
+      join(process.env.SystemRoot ?? "C:\\Windows", "System32", "taskkill.exe"),
+      ["/PID", String(server.pid), "/T", "/F"],
+      { stdio: "ignore", windowsHide: true },
+    );
+    const code = await new Promise((resolvePromise) => {
+      taskkill.once("error", () => resolvePromise(null));
+      taskkill.once("close", resolvePromise);
+    });
+    if (code !== 0 && server.exitCode === null && server.signalCode === null) {
+      throw new Error(`Failed to stop pnpm/Next process tree (taskkill exit code ${code}).`);
+    }
+    return;
+  }
+
+  try {
+    process.kill(-server.pid, "SIGTERM");
+  } catch (error) {
+    if (error.code === "ESRCH") return;
+    throw error;
+  }
+  await new Promise((r) => setTimeout(r, 250));
+  try {
+    process.kill(-server.pid, "SIGKILL");
+  } catch (error) {
+    if (error.code !== "ESRCH") throw error;
+  }
+}
+
+await assertPortAvailable(PORT);
+const server = spawnPnpm(["start", "--port", String(PORT)], {
+  cwd: root,
+  detached: process.platform !== "win32",
+  stdio: "ignore",
+  windowsHide: true,
+});
+const serverState = { spawnError: null, exit: null };
+server.once("error", (error) => {
+  serverState.spawnError = error;
+});
+server.once("exit", (code, signal) => {
+  serverState.exit = { code, signal };
+});
+let browser;
 
 try {
   const base = `http://127.0.0.1:${PORT}`;
-  await waitForServer(base);
+  await waitForServer(base, serverState);
 
   console.log(`\n================================================================================`);
   console.log(`  Live Performance Matrix (Network Throttling + CPU Slowdown Permutations)`);
   console.log(`  Browser: ${executablePath}`);
   console.log(`================================================================================\n`);
 
-  const browser = await puppeteer.launch({
+  browser = await puppeteer.launch({
     executablePath,
     headless: true,
     args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
@@ -243,7 +330,11 @@ try {
     });
 
     const targetUrl = `${base}${config.route}`;
-    await page.goto(targetUrl, { waitUntil: "networkidle0", timeout: 30000 });
+    // Idle-deferred widgets can fetch after the LCP paint, so networkidle0 can
+    // time out on Slow 2G without improving the Web Vitals measurement.
+    await page.goto(targetUrl, { waitUntil: "load", timeout: 30000 });
+
+    await page.evaluate(() => document.fonts.ready);
 
     // Allow any trailing observations to settle
     await new Promise((r) => setTimeout(r, 200));
@@ -288,18 +379,23 @@ try {
   }
 
   await browser.close();
+  browser = undefined;
 
   // Print results table
   console.table(results);
 
   if (!allPassed) {
     console.error("\n✗ Performance matrix assertion failed! One or more tests exceeded limits.\n");
-    process.exit(1);
+    process.exitCode = 1;
+  } else {
+    console.log(
+      "\n✔ All performance matrix tests passed! LCP and CLS strictly within budget across all permutations.\n",
+    );
   }
-
-  console.log(
-    "\n✔ All performance matrix tests passed! LCP and CLS strictly within budget across all permutations.\n",
-  );
 } finally {
-  server.kill("SIGTERM");
+  try {
+    await browser?.close();
+  } finally {
+    await stopServerTree(server);
+  }
 }

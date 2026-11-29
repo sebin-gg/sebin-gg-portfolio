@@ -54,6 +54,14 @@ describe("Hero", () => {
       "src",
       expect.stringContaining("sebin-hero-cover.webp"),
     );
+    expect(within(card).getByRole("img", { name: profile.name })).toHaveAttribute(
+      "fetchpriority",
+      "high",
+    );
+    expect(within(card).getByRole("img", { name: profile.name })).toHaveAttribute(
+      "loading",
+      "eager",
+    );
     expect(within(card).queryByText(/Education/i)).not.toBeInTheDocument();
     expect(within(card).getByRole("link", { name: links.github.handle })).toHaveAttribute(
       "href",
