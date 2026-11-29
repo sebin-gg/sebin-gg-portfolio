@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Devanagari, Noto_Sans_Malayalam } from "next/font/google";
 import { links, profile, sameAs, siteUrl } from "@/lib/site";
 import { hreflangAlternates, localePath, SUPPORTED_LOCALES } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -20,6 +20,23 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
+
+// Indic script faces ship only on locale routes and only the subset matching
+// the page's script: unicode-range keeps the browser from downloading the
+// other script's file, and preload:false keeps both out of the critical path.
+const notoDevanagari = Noto_Sans_Devanagari({
+  variable: "--font-indic-sans",
+  subsets: ["devanagari"],
+  display: "swap",
+  preload: false,
+});
+
+const notoMalayalam = Noto_Sans_Malayalam({
+  variable: "--font-indic-sans",
+  subsets: ["malayalam"],
   display: "swap",
   preload: false,
 });
@@ -154,13 +171,14 @@ function buildJsonLd(locale: string, title: string, description: string): JsonLd
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const locale = await requireLocaleParam(params);
   const dict = getDictionary(locale);
+  const indicFont = locale === "hi" ? notoDevanagari : notoMalayalam;
 
   const jsonLd = buildJsonLd(locale, dict.meta.title, dict.meta.description);
 
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${indicFont.variable}`}
       suppressHydrationWarning
     >
       <head>
