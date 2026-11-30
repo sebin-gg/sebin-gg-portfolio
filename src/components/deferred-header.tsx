@@ -1,5 +1,6 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import dynamic from "next/dynamic";
 import type { ResolvedNavItem } from "@/lib/navigation";
 import { useIdle } from "@/lib/use-idle";
@@ -16,6 +17,8 @@ import { MenuIcon, SunIcon } from "@/components/icons";
 const buttonShell =
   "border-line/80 bg-panel/90 text-ink-soft flex h-10 w-10 items-center justify-center rounded-lg border shadow-xs backdrop-blur-xs";
 
+const MobileNavClassNameContext = createContext<string | undefined>(undefined);
+
 function ThemeToggleFallback() {
   return (
     <span aria-hidden="true" className={buttonShell}>
@@ -25,8 +28,9 @@ function ThemeToggleFallback() {
 }
 
 function MobileNavFallback({ className = "" }: { className?: string }) {
+  const responsiveClassName = useContext(MobileNavClassNameContext);
   return (
-    <span aria-hidden="true" className={`${buttonShell} ${className}`}>
+    <span aria-hidden="true" className={`${buttonShell} ${className || responsiveClassName || ""}`}>
       <MenuIcon className="h-5 w-5" />
     </span>
   );
@@ -78,14 +82,16 @@ export const DeferredMobileNav = ({
 }) => {
   const ready = useIdle();
   return ready ? (
-    <MobileNavWidget
-      items={items}
-      navLabel={mobileLabel}
-      openLabel={openLabel}
-      closeLabel={closeLabel}
-      resumeLabel={resumeLabel}
-      className={className}
-    />
+    <MobileNavClassNameContext.Provider value={className}>
+      <MobileNavWidget
+        items={items}
+        navLabel={mobileLabel}
+        openLabel={openLabel}
+        closeLabel={closeLabel}
+        resumeLabel={resumeLabel}
+        className={className}
+      />
+    </MobileNavClassNameContext.Provider>
   ) : (
     <MobileNavFallback className={className} />
   );
