@@ -27,14 +27,14 @@ function ThemeToggleFallback() {
   );
 }
 
-function MobileNavFallback({ className = "" }: { className?: string }) {
+const MobileNavFallback = ({ className = "" }: { className?: string }) => {
   const responsiveClassName = useContext(MobileNavClassNameContext);
   return (
     <span aria-hidden="true" className={`${buttonShell} ${className || responsiveClassName}`}>
       <MenuIcon className="h-5 w-5" />
     </span>
   );
-}
+};
 
 const ThemeToggleWidget = dynamic(() => import("./theme-toggle").then((m) => m.ThemeToggle), {
   ssr: false,
