@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import { links, profile, sameAs, siteMeta, siteUrl } from "@/lib/site";
 import { hreflangAlternates } from "@/lib/locale";
 import { ThemeInit } from "@/components/theme-init";
@@ -13,16 +13,6 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
   display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-  // The mono family styles small captions/prompts below the hero headline.
-  // Skipping its preload lets the sans family (the LCP text) win bandwidth
-  // on slow connections; mono then swaps in when ready.
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -151,11 +141,7 @@ const jsonLdData = {
 // skipcq: JS-0067 — module-scoped component export, not a global declaration
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={geistSans.variable} suppressHydrationWarning>
       <head>
         <link rel="llms.txt" href="/llms.txt" />
         <link

@@ -108,27 +108,27 @@ test.describe("localized routes", () => {
     await page
       .getByRole("navigation", { name: getDictionary("en").common.language })
       .getByRole("link", { name: first.native })
-      .click({ force: true });
+      .click();
     // waitForURL (not toHaveURL): under heavy CI load Firefox can resolve the
     // URL assertion against the pre-navigation page; this pins the wait to
     // the navigation itself.
-    await page.waitForURL((url) => url.pathname === `/${first.code}`);
+    await page.waitForURL((url) => url.pathname === `/${first.code}`, { waitUntil: "commit" });
     await expect(page.getByRole("main")).toHaveAttribute("lang", first.code);
 
     // Same page, second locale — proves cross-locale (not just en-out) switching.
     await page
       .getByRole("navigation", { name: first.dict.common.language })
       .getByRole("link", { name: second.native })
-      .click({ force: true });
-    await page.waitForURL((url) => url.pathname === `/${second.code}`);
+      .click();
+    await page.waitForURL((url) => url.pathname === `/${second.code}`, { waitUntil: "commit" });
     await expect(page.getByRole("main")).toHaveAttribute("lang", second.code);
 
     // The switcher label is localized too — re-locate it in the last locale.
     await page
       .getByRole("navigation", { name: second.dict.common.language })
       .getByRole("link", { name: "English" })
-      .click({ force: true });
-    await page.waitForURL(/\/$/);
+      .click();
+    await page.waitForURL(/\/$/, { waitUntil: "commit" });
     await expect(page.getByRole("main")).not.toHaveAttribute("lang");
   });
 

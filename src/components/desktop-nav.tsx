@@ -7,15 +7,17 @@ import type { ResolvedNavItem } from "@/lib/navigation";
  * the server-rendered page, so no locale data or pathname lookup is needed
  * in the client bundle. Scroll-spy mutates these links via `data-spy`.
  */
-export function DesktopNav({
+export const DesktopNav = ({
   items,
   ariaLabel,
+  className = "hidden lg:block",
 }: {
   readonly items: readonly ResolvedNavItem[];
   readonly ariaLabel: string;
-}) {
+  readonly className?: string;
+}) => {
   return (
-    <nav aria-label={ariaLabel} className="hidden lg:block">
+    <nav aria-label={ariaLabel} className={className}>
       <ul className="flex items-center gap-1">
         {items.map((item) => (
           <li key={item.rawHref}>
@@ -36,4 +38,4 @@ export function DesktopNav({
       </ul>
     </nav>
   );
-}
+};

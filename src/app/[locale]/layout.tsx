@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Devanagari, Noto_Sans_Malayalam } from "next/font/google";
+import { Geist, Noto_Sans_Devanagari, Noto_Sans_Malayalam } from "next/font/google";
 import { links, profile, sameAs, siteUrl } from "@/lib/site";
 import { hreflangAlternates, localePath, SUPPORTED_LOCALES, type Locale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -17,28 +17,17 @@ const geistSans = Geist({
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
-
-// The --font-indic-sans variable class is applied only on locale routes, so
-// English pages never request an Indic woff2 (inert @font-face rules aside).
-// preload:false keeps them off the critical path; each @font-face's
-// unicode-range makes the browser fetch only the file matching glyphs on the
-// page — the other script's file is never requested. (`subsets` is omitted:
-// it only selects preload faces, which are disabled here.)
+// Optional avoids late font swaps and CLS. Unicode ranges still select script
+// glyphs, keeping Indic fonts off the English critical path.
 const notoDevanagari = Noto_Sans_Devanagari({
   variable: "--font-indic-sans",
-  display: "swap",
+  display: "optional",
   preload: false,
 });
 
 const notoMalayalam = Noto_Sans_Malayalam({
   variable: "--font-indic-sans",
-  display: "swap",
+  display: "optional",
   preload: false,
 });
 
@@ -184,7 +173,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} ${indicFont?.variable ?? ""}`}
+      className={`${geistSans.variable} ${indicFont?.variable ?? ""}`}
       suppressHydrationWarning
     >
       <head>

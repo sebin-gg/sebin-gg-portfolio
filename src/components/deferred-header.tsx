@@ -1,5 +1,6 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import dynamic from "next/dynamic";
 import type { ResolvedNavItem } from "@/lib/navigation";
 import { useIdle } from "@/lib/use-idle";
@@ -16,6 +17,8 @@ import { MenuIcon, SunIcon } from "@/components/icons";
 const buttonShell =
   "border-line/80 bg-panel/90 text-ink-soft flex h-10 w-10 items-center justify-center rounded-lg border shadow-xs backdrop-blur-xs";
 
+const MobileNavClassNameContext = createContext<string>("");
+
 function ThemeToggleFallback() {
   return (
     <span aria-hidden="true" className={buttonShell}>
@@ -24,13 +27,14 @@ function ThemeToggleFallback() {
   );
 }
 
-function MobileNavFallback() {
+const MobileNavFallback = ({ className = "" }: { className?: string }) => {
+  const responsiveClassName = useContext(MobileNavClassNameContext);
   return (
-    <span aria-hidden="true" className={buttonShell}>
+    <span aria-hidden="true" className={`${buttonShell} ${className || responsiveClassName}`}>
       <MenuIcon className="h-5 w-5" />
     </span>
   );
-}
+};
 
 const ThemeToggleWidget = dynamic(() => import("./theme-toggle").then((m) => m.ThemeToggle), {
   ssr: false,
@@ -61,32 +65,37 @@ export function DeferredThemeToggle({
   );
 }
 
-export function DeferredMobileNav({
+export const DeferredMobileNav = ({
   items,
   mobileLabel,
   openLabel,
   closeLabel,
   resumeLabel,
+  className,
 }: {
   items: readonly ResolvedNavItem[];
   mobileLabel: string;
   openLabel: string;
   closeLabel: string;
   resumeLabel: string;
-}) {
+  className?: string;
+}) => {
   const ready = useIdle();
   return ready ? (
-    <MobileNavWidget
-      items={items}
-      navLabel={mobileLabel}
-      openLabel={openLabel}
-      closeLabel={closeLabel}
-      resumeLabel={resumeLabel}
-    />
+    <MobileNavClassNameContext.Provider value={className ?? ""}>
+      <MobileNavWidget
+        items={items}
+        navLabel={mobileLabel}
+        openLabel={openLabel}
+        closeLabel={closeLabel}
+        resumeLabel={resumeLabel}
+        className={className}
+      />
+    </MobileNavClassNameContext.Provider>
   ) : (
-    <MobileNavFallback />
+    <MobileNavFallback className={className} />
   );
-}
+};
 
 export function DeferredActiveSection({ ids }: { ids: string[] }) {
   const ready = useIdle();
