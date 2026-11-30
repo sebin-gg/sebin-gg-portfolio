@@ -17,7 +17,7 @@ import { MenuIcon, SunIcon } from "@/components/icons";
 const buttonShell =
   "border-line/80 bg-panel/90 text-ink-soft flex h-10 w-10 items-center justify-center rounded-lg border shadow-xs backdrop-blur-xs";
 
-const MobileNavClassNameContext = createContext<string | undefined>(undefined);
+const MobileNavClassNameContext = createContext<string>("");
 
 function ThemeToggleFallback() {
   return (
@@ -30,7 +30,7 @@ function ThemeToggleFallback() {
 function MobileNavFallback({ className = "" }: { className?: string }) {
   const responsiveClassName = useContext(MobileNavClassNameContext);
   return (
-    <span aria-hidden="true" className={`${buttonShell} ${className || responsiveClassName || ""}`}>
+    <span aria-hidden="true" className={`${buttonShell} ${className || responsiveClassName}`}>
       <MenuIcon className="h-5 w-5" />
     </span>
   );
@@ -82,7 +82,7 @@ export const DeferredMobileNav = ({
 }) => {
   const ready = useIdle();
   return ready ? (
-    <MobileNavClassNameContext.Provider value={className}>
+    <MobileNavClassNameContext.Provider value={className ?? ""}>
       <MobileNavWidget
         items={items}
         navLabel={mobileLabel}
