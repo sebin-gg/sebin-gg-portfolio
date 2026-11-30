@@ -13,7 +13,7 @@ import { DownloadIcon } from "@/components/icons";
 
 const sectionIds = getSectionIds();
 
-function responsiveHeaderClasses(locale: Locale) {
+const responsiveHeaderClasses = (locale: Locale) => {
   if (locale === DEFAULT_LOCALE) {
     return {
       desktopNav: "hidden lg:block",
@@ -29,7 +29,7 @@ function responsiveHeaderClasses(locale: Locale) {
     resumeIcon: "md:flex min-[1280px]:hidden",
     resumeLabel: "min-[1280px]:flex",
   };
-}
+};
 
 /** Tablet gets an icon-only résumé button; lg+ gets the labeled one. */
 const ResumeActions = ({

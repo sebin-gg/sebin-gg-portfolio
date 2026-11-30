@@ -29,7 +29,7 @@ module.exports = {
       assertions: {
         // Hard floors. Performance is scored on the same simulated slow-4G run
         // and aggregated over 3 runs, which smooths out run-to-run noise.
-        "categories:performance": ["error", { minScore: 0.85 }],
+        "categories:performance": ["error", { minScore: 0.85, aggregationMethod: "median" }],
         "categories:accessibility": ["error", { minScore: 0.95 }],
         "categories:best-practices": ["error", { minScore: 0.9 }],
         "categories:seo": ["error", { minScore: 0.9 }],

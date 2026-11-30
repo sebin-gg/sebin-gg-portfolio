@@ -15,7 +15,6 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
   display: "swap",
-  preload: false,
 });
 
 // Optional avoids late font swaps and CLS. Unicode ranges still select script

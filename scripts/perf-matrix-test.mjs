@@ -163,7 +163,12 @@ async function assertPortAvailable(port) {
       if (error.code === "EADDRINUSE") {
         throw new Error(`Port ${port} is already in use; refusing to reuse an existing server.`);
       }
-      if (host === "::1" && error.code === "EADDRNOTAVAIL") return;
+      if (
+        host === "::1" &&
+        ["EADDRNOTAVAIL", "EAFNOSUPPORT", "EPROTONOSUPPORT"].includes(error.code)
+      ) {
+        return;
+      }
       throw error;
     });
   }
