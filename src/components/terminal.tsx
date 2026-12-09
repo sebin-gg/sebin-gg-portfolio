@@ -91,7 +91,7 @@ function TerminalPanel({
     <div
       data-terminal-panel
       data-clarity-mask="true"
-      className="border-line/80 bg-panel/90 shadow-glow/10 mx-auto max-w-4xl overflow-hidden rounded-2xl border font-mono text-base shadow-lg backdrop-blur-xs"
+      className="border-line/80 bg-panel/90 shadow-glow/10 mx-auto max-w-3xl overflow-hidden rounded-2xl border font-mono text-base shadow-lg backdrop-blur-xs"
     >
       <div className="border-line/70 bg-panel-2/40 flex items-center justify-between border-b px-4 py-3 sm:px-5">
         <div aria-hidden="true" className="flex items-center gap-1.5">
@@ -106,7 +106,7 @@ function TerminalPanel({
       </div>
 
       <div className="bg-panel/60 p-3 sm:p-4">
-        <div className="border-line/60 bg-canvas/80 min-h-48 overflow-y-auto rounded-xl border p-4 shadow-inner sm:min-h-56 sm:p-5">
+        <div className="border-line/60 bg-canvas/80 min-h-40 overflow-y-auto rounded-xl border p-4 shadow-inner sm:min-h-48 sm:p-5">
           <div aria-live="polite" className="space-y-2 leading-relaxed">
             {entries.length === 0 ? (
               <p className="text-ink-faint flex items-center gap-2">

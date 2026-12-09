@@ -16,14 +16,18 @@ type Fact = { label: string; value: string; href?: string; mailto?: boolean };
 // skipcq: JS-0067
 function FactRow({ fact }: { fact: Fact }) {
   return (
-    <div className="border-line/70 grid grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] items-baseline gap-3 border-b py-2.5 last:border-0">
+    <div className="border-line/70 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-2 border-b py-2.5 last:border-0 max-[359px]:grid-cols-1">
       <dt className="text-ink-faint min-w-0">{fact.label}</dt>
-      <dd className="text-ink min-w-0 text-right font-medium break-words">
+      <dd className="text-ink min-w-0 text-right font-medium break-words max-[359px]:text-left">
         {fact.href ? (
           <a
             href={fact.href}
+            className={
+              fact.mailto
+                ? "hover:text-accent text-xs transition-colors"
+                : "hover:text-accent transition-colors"
+            }
             {...(fact.mailto ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-            className={`hover:text-accent transition-colors ${fact.mailto ? "text-xs" : ""}`}
           >
             {fact.value}
           </a>
@@ -50,7 +54,7 @@ function HighlightsCard({
   return (
     <aside
       aria-label={label}
-      className="border-line/80 bg-panel shadow-ink/5 relative grid overflow-hidden rounded-2xl border shadow-xl sm:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]"
+      className="border-line/80 bg-panel shadow-ink/5 relative grid overflow-hidden rounded-2xl border shadow-xl sm:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:max-xl:grid-cols-1"
     >
       <div className="relative aspect-[4/3] overflow-hidden sm:aspect-auto sm:min-h-72">
         <Image

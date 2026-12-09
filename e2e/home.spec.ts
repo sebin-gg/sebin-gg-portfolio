@@ -47,6 +47,35 @@ test.describe("home page", () => {
     await expect(page.getByRole("complementary", { name: "Profile highlights" })).toBeVisible();
   });
 
+  test("keeps the hero email on one line at narrow and laptop widths", async ({ page }) => {
+    // The mobile project is iPhone 12 (390px), so 320px needs its own viewport.
+    // 1024px is where the hero turns two-column and the card gets narrow; both
+    // widths wrapped before the fix. /ml labels are Indic script and make the
+    // row tighter than English, hence both routes.
+    for (const width of [320, 1024]) {
+      for (const path of ["/", "/ml"]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        // display: swap can change metrics mid-check; wait for the faces.
+        await page.evaluate(() => document.fonts.ready);
+        const email = page.locator('aside a[href^="mailto:"]').first();
+        await expect(email).toBeVisible();
+        const lines = await email.evaluate(
+          (el) => new Set(Array.from(el.getClientRects()).map((rect) => Math.round(rect.top))).size,
+        );
+        expect(lines, `${path} hero email line count at ${width}px`).toBe(1);
+        // clientWidth excludes the vertical scrollbar, so a sub-scrollbar
+        // overflow cannot hide inside the innerWidth difference.
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          ),
+          `${path} horizontal overflow at ${width}px`,
+        ).toBe(true);
+      }
+    }
+  });
+
   test("all section anchors point at elements that exist", async ({ page }) => {
     await page.goto("/");
     const hashLinks = page.locator('a[href^="#"]');

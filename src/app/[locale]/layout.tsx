@@ -17,18 +17,24 @@ const geistSans = Geist({
   display: "swap",
 });
 
-// Optional avoids late font swaps and CLS. Unicode ranges still select script
-// glyphs, keeping Indic fonts off the English critical path.
+// swap (not optional) so the locale script face always applies once it arrives;
+// optional let a slow first load fall back for the whole page. Preload must
+// stay on even though both faces live in this shared layout and each locale
+// route therefore also preloads the other (~209 KB total): with swap and no
+// preload the late font swap shifts layout and /hi fails the Lighthouse CLS
+// budget (0.23 vs 0). Verified against the perf workflow: preload keeps CLS 0
+// and perf at 0.87-0.90 on the throttled mobile run. Declaring a font per
+// route would need separate layouts per locale, which is a larger refactor.
 const notoDevanagari = Noto_Sans_Devanagari({
   variable: "--font-indic-sans",
-  display: "optional",
-  preload: false,
+  subsets: ["devanagari"],
+  display: "swap",
 });
 
 const notoMalayalam = Noto_Sans_Malayalam({
   variable: "--font-indic-sans",
-  display: "optional",
-  preload: false,
+  subsets: ["malayalam"],
+  display: "swap",
 });
 
 const INDIC_FONTS: Partial<Record<Locale, typeof notoDevanagari>> = {

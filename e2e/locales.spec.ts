@@ -92,7 +92,10 @@ test.describe("localized routes", () => {
       const extra = classes.find((name) => !englishClasses.includes(name));
       expect(extra).toBeTruthy();
       extras.add(extra as string);
-      // Indic faces are never preloaded; unicode-range gates the download.
+      // Both Indic faces are declared in the shared layout, so every route
+      // preloads the same three files (Geist plus both Noto faces). Preload is
+      // required: swap without it shifts layout on /hi (CLS 0.23, over the
+      // Lighthouse budget) because the font then lands after first paint.
       await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(fontPreloads);
     }
     // hi and ml must not share a face.
