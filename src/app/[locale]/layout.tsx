@@ -18,24 +18,23 @@ const geistSans = Geist({
 });
 
 // swap (not optional) so the locale script face always applies once it arrives;
-// optional let a slow first load fall back for the whole page. preload stays
-// off because both faces live in this shared layout: preloading would ship
-// both the ~120 KB Devanagari and ~89 KB Malayalam face on each /hi and /ml
-// route, even though only one is used there. unicode-range fetches the face
-// only when the page actually renders that script, and swap paints it as soon
-// as it lands.
+// optional let a slow first load fall back for the whole page. Preload must
+// stay on even though both faces live in this shared layout and each locale
+// route therefore also preloads the other (~209 KB total): with swap and no
+// preload the late font swap shifts layout and /hi fails the Lighthouse CLS
+// budget (0.23 vs 0). Verified against the perf workflow: preload keeps CLS 0
+// and perf at 0.87-0.90 on the throttled mobile run. Declaring a font per
+// route would need separate layouts per locale, which is a larger refactor.
 const notoDevanagari = Noto_Sans_Devanagari({
   variable: "--font-indic-sans",
   subsets: ["devanagari"],
   display: "swap",
-  preload: false,
 });
 
 const notoMalayalam = Noto_Sans_Malayalam({
   variable: "--font-indic-sans",
   subsets: ["malayalam"],
   display: "swap",
-  preload: false,
 });
 
 const INDIC_FONTS: Partial<Record<Locale, typeof notoDevanagari>> = {
