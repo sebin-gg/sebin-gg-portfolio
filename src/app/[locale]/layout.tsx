@@ -1,6 +1,7 @@
 import { Suspense } from "react";
+import { preload } from "react-dom";
 import type { Metadata, Viewport } from "next";
-import { Geist, Noto_Sans_Devanagari, Noto_Sans_Malayalam } from "next/font/google";
+import { Geist } from "next/font/google";
 import { links, profile, sameAs, siteUrl } from "@/lib/site";
 import { hreflangAlternates, localePath, SUPPORTED_LOCALES, type Locale } from "@/lib/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -17,29 +18,20 @@ const geistSans = Geist({
   display: "swap",
 });
 
-// swap (not optional) so the locale script face always applies once it arrives;
-// optional let a slow first load fall back for the whole page. Preload must
-// stay on even though both faces live in this shared layout and each locale
-// route therefore also preloads the other (~209 KB total): with swap and no
-// preload the late font swap shifts layout and /hi fails the Lighthouse CLS
-// budget (0.23 vs 0). Verified against the perf workflow: preload keeps CLS 0
-// and perf at 0.87-0.90 on the throttled mobile run. Declaring a font per
-// route would need separate layouts per locale, which is a larger refactor.
-const notoDevanagari = Noto_Sans_Devanagari({
-  variable: "--font-indic-sans",
-  subsets: ["devanagari"],
-  display: "swap",
-});
-
-const notoMalayalam = Noto_Sans_Malayalam({
-  variable: "--font-indic-sans",
-  subsets: ["malayalam"],
-  display: "swap",
-});
-
-const INDIC_FONTS: Partial<Record<Locale, typeof notoDevanagari>> = {
-  hi: notoDevanagari,
-  ml: notoMalayalam,
+/*
+  Indic faces are hand-declared in globals.css instead of loaded through
+  next/font. next/font hoists every font it declares into the preload list of
+  every route in the build, so a shared layout made / (English) fetch both
+  Noto faces (~209 KB unused) before first paint: 11.7s LCP on Slow 2G against
+  the 7.5s budget in scripts/perf-matrix-test.mjs. The @font-face blocks cost
+  nothing until a glyph matches, and this layout preloads only the file for
+  the locale it is rendering. The swap is still required (optional let a slow
+  load fall back for the whole page, which was the original bug), and the
+  fallback metric overrides live with the @font-face rules to keep /hi CLS 0.
+*/
+const INDIC_FACES: Partial<Record<Locale, { family: string; file: string }>> = {
+  hi: { family: "Noto Sans Devanagari", file: "/fonts/noto-sans-devanagari.woff2" },
+  ml: { family: "Noto Sans Malayalam", file: "/fonts/noto-sans-malayalam.woff2" },
 };
 
 interface LocaleLayoutProps {
@@ -172,16 +164,22 @@ function buildJsonLd(locale: string, title: string, description: string): JsonLd
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const locale = await requireLocaleParam(params);
   const dict = getDictionary(locale);
-  const indicFont = INDIC_FONTS[locale];
+  const indicFace = INDIC_FACES[locale];
+  // React's preload API emits one hoisted link; a literal <link rel="preload">
+  // in <head> is rendered as markup and hoisted again, so the tag repeated.
+  if (indicFace) {
+    preload(indicFace.file, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
+  const indicStyle = indicFace
+    ? ({
+        "--font-indic-sans": `"${indicFace.family}", "${indicFace.family} Fallback", ui-sans-serif`,
+      } as React.CSSProperties)
+    : undefined;
 
   const jsonLd = buildJsonLd(locale, dict.meta.title, dict.meta.description);
 
   return (
-    <html
-      lang={locale}
-      className={`${geistSans.variable} ${indicFont?.variable ?? ""}`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} className={geistSans.variable} style={indicStyle} suppressHydrationWarning>
       <head>
         <link rel="llms.txt" href="/llms.txt" />
         <link

@@ -72,34 +72,44 @@ test.describe("localized routes", () => {
     });
   }
 
-  test("locale routes apply a distinct font variable each; English applies none", async ({
-    page,
-  }) => {
-    const classListOf = async () =>
-      ((await page.locator("html").getAttribute("class")) ?? "").split(" ").filter(Boolean);
+  test("locale routes preload only their own Indic face", async ({ page }) => {
+    const fontPreloads = async () =>
+      page
+        .locator('link[rel="preload"][as="font"]')
+        .evaluateAll((links) =>
+          links.map((link) => new URL((link as HTMLLinkElement).href).pathname),
+        );
+    const indicFamily = async () =>
+      (
+        await page.evaluate(() =>
+          getComputedStyle(document.documentElement).getPropertyValue("--font-indic-sans"),
+        )
+      ).trim();
 
     await page.goto("/");
-    const englishClasses = await classListOf();
-    const fontPreloads = await page.locator('link[rel="preload"][as="font"]').count();
+    const englishPreloads = await fontPreloads();
+    // English routes pay for Geist only: the Indic faces are no longer declared
+    // through next/font, which hoisted both of them into every route (~209 KB
+    // unused, 11.7s LCP on Slow 2G against the 7.5s budget in the perf matrix).
+    expect(englishPreloads.filter((path) => path.startsWith("/fonts/"))).toEqual([]);
+    expect(englishPreloads).toHaveLength(1);
+    expect(await indicFamily()).toBe("");
 
-    const extras = new Set<string>();
+    const faces = new Map<string, string>();
     for (const locale of LOCALES) {
       await page.goto(`/${locale.code}`);
-      const classes = await classListOf();
-      // Every English font variable survives, plus exactly one locale face.
-      expect(classes).toEqual(expect.arrayContaining(englishClasses));
-      expect(classes).toHaveLength(englishClasses.length + 1);
-      const extra = classes.find((name) => !englishClasses.includes(name));
-      expect(extra).toBeTruthy();
-      extras.add(extra as string);
-      // Both Indic faces are declared in the shared layout, so every route
-      // preloads the same three files (Geist plus both Noto faces). Preload is
-      // required: swap without it shifts layout on /hi (CLS 0.23, over the
-      // Lighthouse budget) because the font then lands after first paint.
-      await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(fontPreloads);
+      const preloads = await fontPreloads();
+      const indicPreloads = preloads.filter((path) => path.startsWith("/fonts/"));
+      // Exactly one matching face on the wire, not the other script's file.
+      expect(indicPreloads).toHaveLength(1);
+      expect(preloads).toHaveLength(englishPreloads.length + 1);
+      const family = await indicFamily();
+      expect(family).toContain("Fallback");
+      faces.set(indicPreloads[0], family);
     }
     // hi and ml must not share a face.
-    expect(extras.size).toBe(LOCALES.length);
+    expect(faces.size).toBe(LOCALES.length);
+    expect(new Set(faces.values()).size).toBe(LOCALES.length);
   });
 
   test("language switcher walks every locale and back", async ({ page }) => {
