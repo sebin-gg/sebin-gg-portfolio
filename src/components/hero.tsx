@@ -16,19 +16,18 @@ type Fact = { label: string; value: string; href?: string; mailto?: boolean };
 // skipcq: JS-0067
 function FactRow({ fact }: { fact: Fact }) {
   return (
-    <div className="border-line/70 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-3 border-b py-2.5 last:border-0">
+    <div className="border-line/70 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-3 border-b py-2.5 last:border-0 max-[359px]:grid-cols-1">
       <dt className="text-ink-faint min-w-0">{fact.label}</dt>
-      <dd className="text-ink min-w-0 text-right font-medium break-words">
+      <dd className="text-ink min-w-0 text-right font-medium break-words max-[359px]:text-left">
         {fact.href ? (
           <a
             href={fact.href}
-            {...(fact.mailto
-              ? { className: "hover:text-accent transition-colors text-xs whitespace-nowrap" }
-              : {
-                  target: "_blank",
-                  rel: "noopener noreferrer",
-                  className: "hover:text-accent transition-colors",
-                })}
+            className={
+              fact.mailto
+                ? "hover:text-accent text-xs transition-colors"
+                : "hover:text-accent transition-colors"
+            }
+            {...(fact.mailto ? {} : { target: "_blank", rel: "noopener noreferrer" })}
           >
             {fact.value}
           </a>
