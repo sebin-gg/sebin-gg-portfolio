@@ -73,7 +73,7 @@ test.describe("localized routes", () => {
   }
 
   test("locale routes preload only their own Indic face", async ({ page }) => {
-    const fontPreloads = async () =>
+    const fontPreloads = () =>
       page
         .locator('link[rel="preload"][as="font"]')
         .evaluateAll((links) =>
