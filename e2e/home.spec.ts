@@ -56,6 +56,8 @@ test.describe("home page", () => {
       for (const path of ["/", "/ml"]) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(path);
+        // display: swap can change metrics mid-check; wait for the faces.
+        await page.evaluate(() => document.fonts.ready);
         const email = page.locator('aside a[href^="mailto:"]').first();
         await expect(email).toBeVisible();
         const lines = await email.evaluate(
