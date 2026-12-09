@@ -46,6 +46,17 @@ describe("indic font stack", () => {
   it("keeps a fallback inside the indic var() so English routes stay valid", () => {
     expect(css).toMatch(/var\(--font-indic-sans,\s*[^)]+\)/);
   });
+
+  it("places the indic face in the mono stack after the latin faces", () => {
+    const stack = css.match(/--font-mono:\s*([^;]+);/)?.[1] ?? "";
+    const latin = stack.indexOf("Menlo");
+    const indic = stack.indexOf("var(--font-indic-sans");
+    const mono = stack.lastIndexOf("monospace");
+    expect(latin).toBeGreaterThanOrEqual(0);
+    expect(indic).toBeGreaterThan(latin);
+    expect(mono).toBeGreaterThan(indic);
+    expect(stack).toMatch(/var\(--font-indic-sans,\s*ui-monospace\)/);
+  });
 });
 
 describe("?motion=on load-in cue", () => {
