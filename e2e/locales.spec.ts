@@ -95,21 +95,30 @@ test.describe("localized routes", () => {
     expect(englishPreloads).toHaveLength(1);
     expect(await indicFamily()).toBe("");
 
-    const faces = new Map<string, string>();
+    // Pin locale to file and locale to family. Distinctness alone was too weak:
+    // swapped assignments still looked distinct, and a variable naming the wrong
+    // primary family still passed as long as a Fallback entry was present.
+    const EXPECTED_FACES: Record<string, { file: string; family: string }> = {
+      hi: { file: "/fonts/noto-sans-devanagari-v1.woff2", family: "Noto Sans Devanagari" },
+      ml: { file: "/fonts/noto-sans-malayalam-v1.woff2", family: "Noto Sans Malayalam" },
+    };
+
     for (const locale of LOCALES) {
+      const expected = EXPECTED_FACES[locale.code];
+      expect(expected, `no expected Indic face for ${locale.code}`).toBeTruthy();
       await page.goto(`/${locale.code}`);
       const preloads = await fontPreloads();
-      const indicPreloads = preloads.filter((path) => path.startsWith("/fonts/"));
-      // Exactly one matching face on the wire, not the other script's file.
-      expect(indicPreloads).toHaveLength(1);
+      // Exactly the matching face on the wire, not the other script's file.
+      expect(preloads.filter((path) => path.startsWith("/fonts/"))).toEqual([expected.file]);
       expect(preloads).toHaveLength(englishPreloads.length + 1);
-      const family = await indicFamily();
-      expect(family).toContain("Fallback");
-      faces.set(indicPreloads[0], family);
+      expect(await indicFamily()).toBe(
+        `"${expected.family}", "${expected.family} Fallback", ui-sans-serif`,
+      );
     }
     // hi and ml must not share a face.
-    expect(faces.size).toBe(LOCALES.length);
-    expect(new Set(faces.values()).size).toBe(LOCALES.length);
+    expect(new Set(Object.values(EXPECTED_FACES).map((face) => face.file)).size).toBe(
+      LOCALES.length,
+    );
   });
 
   test("language switcher walks every locale and back", async ({ page }) => {

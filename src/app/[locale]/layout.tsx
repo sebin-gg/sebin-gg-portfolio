@@ -30,8 +30,8 @@ const geistSans = Geist({
   fallback metric overrides live with the @font-face rules to keep /hi CLS 0.
 */
 const INDIC_FACES: Partial<Record<Locale, { family: string; file: string }>> = {
-  hi: { family: "Noto Sans Devanagari", file: "/fonts/noto-sans-devanagari.woff2" },
-  ml: { family: "Noto Sans Malayalam", file: "/fonts/noto-sans-malayalam.woff2" },
+  hi: { family: "Noto Sans Devanagari", file: "/fonts/noto-sans-devanagari-v1.woff2" },
+  ml: { family: "Noto Sans Malayalam", file: "/fonts/noto-sans-malayalam-v1.woff2" },
 };
 
 interface LocaleLayoutProps {

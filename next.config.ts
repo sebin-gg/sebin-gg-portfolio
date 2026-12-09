@@ -27,6 +27,14 @@ const nextConfig: NextConfig = {
         source: "/resume.pdf",
         headers: [{ key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }],
       },
+      {
+        // The Indic faces are preloaded on /hi and /ml. public/ defaults to
+        // max-age=0, so without this a repeat visit revalidates the font it
+        // already has. The -v1 suffix is the cache-busting step: rename the
+        // file (and its @font-face src) when the subset changes.
+        source: "/fonts/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
 };
