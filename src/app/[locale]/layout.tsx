@@ -17,18 +17,19 @@ const geistSans = Geist({
   display: "swap",
 });
 
-// Optional avoids late font swaps and CLS. Unicode ranges still select script
-// glyphs, keeping Indic fonts off the English critical path.
+// swap + preload guarantee the locale script face applies on first visit;
+// optional let a slow first load fall back for the whole page. English routes
+// never import these, so Indic fonts stay off the English critical path.
 const notoDevanagari = Noto_Sans_Devanagari({
   variable: "--font-indic-sans",
-  display: "optional",
-  preload: false,
+  subsets: ["devanagari"],
+  display: "swap",
 });
 
 const notoMalayalam = Noto_Sans_Malayalam({
   variable: "--font-indic-sans",
-  display: "optional",
-  preload: false,
+  subsets: ["malayalam"],
+  display: "swap",
 });
 
 const INDIC_FONTS: Partial<Record<Locale, typeof notoDevanagari>> = {
