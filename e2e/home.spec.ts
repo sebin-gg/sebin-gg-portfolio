@@ -47,6 +47,26 @@ test.describe("home page", () => {
     await expect(page.getByRole("complementary", { name: "Profile highlights" })).toBeVisible();
   });
 
+  test("keeps the hero email on one line at 320px", async ({ page }) => {
+    // The mobile project is iPhone 12 (390px), so the 320px wrap regression
+    // needs its own viewport. /ml labels are Indic script and make the row
+    // tighter than English, hence both routes.
+    for (const path of ["/", "/ml"]) {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.goto(path);
+      const email = page.locator('aside a[href^="mailto:"]').first();
+      await expect(email).toBeVisible();
+      const lines = await email.evaluate(
+        (el) => new Set(Array.from(el.getClientRects()).map((rect) => Math.round(rect.top))).size,
+      );
+      expect(lines, `${path} hero email line count`).toBe(1);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        `${path} horizontal overflow at 320px`,
+      ).toBe(true);
+    }
+  });
+
   test("all section anchors point at elements that exist", async ({ page }) => {
     await page.goto("/");
     const hashLinks = page.locator('a[href^="#"]');

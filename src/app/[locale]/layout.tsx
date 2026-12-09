@@ -19,10 +19,11 @@ const geistSans = Geist({
 
 // swap (not optional) so the locale script face always applies once it arrives;
 // optional let a slow first load fall back for the whole page. preload stays
-// off because both faces live in this shared layout: preloading would ship the
-// unused ~120 KB Devanagari and ~89 KB Malayalam face to every route,
-// English included. unicode-range fetches the face only when the page actually
-// renders that script, and swap paints it as soon as it lands.
+// off because both faces live in this shared layout: preloading would ship
+// both the ~120 KB Devanagari and ~89 KB Malayalam face on each /hi and /ml
+// route, even though only one is used there. unicode-range fetches the face
+// only when the page actually renders that script, and swap paints it as soon
+// as it lands.
 const notoDevanagari = Noto_Sans_Devanagari({
   variable: "--font-indic-sans",
   subsets: ["devanagari"],
