@@ -64,6 +64,46 @@ test.describe("home page", () => {
           (el) => new Set(Array.from(el.getClientRects()).map((rect) => Math.round(rect.top))).size,
         );
         expect(lines, `${path} hero email line count at ${width}px`).toBe(1);
+        // One unwrapped rect is not enough: a line wider than the card is
+        // clipped by its overflow-hidden box and the page-level overflow check
+        // cannot see it. Pin the link inside its cell, the card and the
+        // viewport, and prove the card itself has nothing to scroll.
+        const box = await email.evaluate((el) => {
+          const link = el.getBoundingClientRect();
+          const cell = el.closest("dd")?.getBoundingClientRect();
+          const card = el.closest("aside") as HTMLElement | null;
+          return {
+            link: { left: link.left, right: link.right, width: link.width },
+            cell: cell && { left: cell.left, right: cell.right },
+            card: card && {
+              left: card.getBoundingClientRect().left,
+              right: card.getBoundingClientRect().right,
+              scrollWidth: card.scrollWidth,
+              clientWidth: card.clientWidth,
+            },
+            viewport: document.documentElement.clientWidth,
+          };
+        });
+        const label = `${path} hero email at ${width}px`;
+        expect(box.link.width, `${label} has no width`).toBeGreaterThan(0);
+        expect(box.cell, `${label} is not inside a fact cell`).not.toBeNull();
+        expect(box.card, `${label} is not inside the highlights card`).not.toBeNull();
+        expect(box.link.left, `${label} starts left of its cell`).toBeGreaterThanOrEqual(
+          box.cell!.left - 0.5,
+        );
+        expect(box.link.right, `${label} overruns its cell`).toBeLessThanOrEqual(
+          box.cell!.right + 0.5,
+        );
+        expect(box.link.right, `${label} is clipped by the card`).toBeLessThanOrEqual(
+          box.card!.right + 0.5,
+        );
+        expect(box.link.right, `${label} leaves the viewport`).toBeLessThanOrEqual(
+          box.viewport + 0.5,
+        );
+        expect(
+          box.card!.scrollWidth,
+          `${label} card scrolls horizontally (content clipped)`,
+        ).toBeLessThanOrEqual(box.card!.clientWidth + 1);
         // clientWidth excludes the vertical scrollbar, so a sub-scrollbar
         // overflow cannot hide inside the innerWidth difference.
         expect(
