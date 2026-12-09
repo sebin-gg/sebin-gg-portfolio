@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     // which ships its own full HTML document.
     globalNotFound: true,
   },
-  async headers() {
+  headers() {
     return [
       {
         source: "/(.*)",
