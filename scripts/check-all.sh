@@ -75,23 +75,18 @@ else
   echo "! lynx/w3m/links not installed — skipping terminal browser check"
 fi
 
-# Browser discovery, not `command -v`: on Windows the installers put no
-# launcher on PATH, so name lookups reported "none" for browsers that are
-# installed. browser-availability.mjs asks the same discovery the checks use.
-if THORIUM=$(node scripts/browser-availability.mjs thorium 2>/dev/null); then
-  step "Thorium browser check (Puppeteer)"
-  echo "  found: $THORIUM"
-  pnpm check:thorium || fail "pnpm check:thorium"
-else
-  echo "! Thorium not found — skipping Thorium browser check"
-fi
-
 # Chrome-family discovery sweep: only when another engine actually exists
-# locally (otherwise chromium e2e above already covered it).
+# locally (otherwise chromium e2e above already covered it). Discovery, not
+# `command -v`: Windows installers put no launcher on PATH, so name lookups
+# reported "none" for browsers that were installed. Thorium and Edge are out
+# of the sweep on request; `pnpm check:thorium` stays as a manual one-off.
 if CHROME_FAMILY=$(node scripts/browser-availability.mjs chrome-family 2>/dev/null); then
   step "Chrome-family sweep (puppeteer-core discovery)"
   echo "$CHROME_FAMILY" | while read -r id path; do echo "  found: $id ($path)"; done
-  pnpm check:browsers || fail "pnpm check:browsers"
+  # Vivaldi is left out by default: its built-in extension throws "Could not
+  # establish connection" as a page error, which the audit counts as a failure.
+  # Override with BROWSERS=chrome,vivaldi to include it.
+  BROWSERS="${BROWSERS:-chrome,chromium,brave,opera}" pnpm check:browsers || fail "pnpm check:browsers"
 else
   echo "! No Chrome-family browser found — skipping Chrome-family sweep"
 fi

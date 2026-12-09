@@ -10,39 +10,23 @@
  * Usage: node scripts/perf-matrix-test.mjs
  */
 import { spawnPnpm } from "./lib/launch-pnpm.mjs";
-import { resolveBrowserBinary } from "./lib/browser-binary.mjs";
+import { resolvePrimaryChromium } from "./lib/browser-candidates.mjs";
 import { spawn as spawnChild } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createServer } from "node:net";
-import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import puppeteer from "puppeteer-core";
 
 const root = resolve(import.meta.dirname, "..");
 const PORT = 3400;
 
-const BROWSER_PATHS = [
-  process.env.THORIUM_PATH,
-  process.env.CHROME_PATH,
-  // Windows install locations: puppeteer cannot launch a .bat wrapper (spawn
-  // EINVAL without a shell), so point at the real binaries only.
-  "C:\\Program Files\\Thorium\\Application\\thorium.exe",
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  "/usr/bin/thorium-browser",
-  "/usr/bin/thorium",
-  "/usr/bin/google-chrome-stable",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-  join(homedir(), ".local", "bin", "thorium"),
-].filter(Boolean);
-
-const executablePath = resolveBrowserBinary(BROWSER_PATHS);
+// Chrome first, then Chromium. Thorium and Edge are excluded on request, and
+// browser-candidates.mjs also rejects a CHROME_PATH that names another browser
+// (this machine's CHROME_PATH points at a Thorium wrapper).
+const executablePath = resolvePrimaryChromium();
 
 if (!executablePath) {
-  console.error("✗ No Chrome/Thorium browser binary found.");
+  console.error("✗ No Chrome/Chromium browser binary found. Install Chrome or set CHROME_PATH.");
   process.exit(1);
 }
 

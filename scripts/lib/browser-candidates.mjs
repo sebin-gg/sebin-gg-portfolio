@@ -32,25 +32,24 @@ export const THORIUM_CANDIDATES = [
 ].filter(Boolean);
 
 /**
- * One entry per Chrome-family browser: id, display name, and the install paths
- * to try. Order matters only for reporting; every match is audited.
+ * One entry per audited Chrome-family browser: id, display name, the executable
+ * names its env override may point at, and the install paths to try. Every
+ * match is audited.
+ *
+ * Thorium and Edge are deliberately absent: the owner asked for them to stay out
+ * of the sweeps (Thorium leaks processes on Windows and Edge is not a target).
+ * `pnpm check:thorium` still exists as a manual one-off.
+ *
+ * The env override only counts when the file it names looks like that browser
+ * (`exes`), because CHROME_PATH on this machine points at a Thorium wrapper: a
+ * blind override made the sweep launch Thorium and report "Chrome".
  */
 export const CHROME_FAMILY_CANDIDATES = [
-  {
-    id: "thorium",
-    name: "Thorium",
-    env: process.env.THORIUM_PATH,
-    paths: [
-      ...windowsPaths(["Thorium\\Application\\thorium.exe"]),
-      "/usr/bin/thorium-browser",
-      "/usr/bin/thorium",
-      `${process.env.HOME}/.local/bin/thorium`,
-    ],
-  },
   {
     id: "chrome",
     name: "Chrome",
     env: process.env.CHROME_PATH,
+    exes: ["chrome.exe", "chrome"],
     paths: [
       ...windowsPaths([
         "Google\\Chrome\\Application\\chrome.exe",
@@ -66,6 +65,7 @@ export const CHROME_FAMILY_CANDIDATES = [
     id: "chromium",
     name: "Chromium",
     env: process.env.CHROMIUM_PATH,
+    exes: ["chrome.exe", "chromium", "chromium-browser"],
     paths: [
       ...windowsPaths(["Chromium\\Application\\chrome.exe"]),
       "/usr/bin/chromium-browser",
@@ -77,6 +77,7 @@ export const CHROME_FAMILY_CANDIDATES = [
     id: "brave",
     name: "Brave",
     env: process.env.BRAVE_PATH,
+    exes: ["brave.exe", "brave", "brave-browser"],
     paths: [
       ...windowsPaths(["BraveSoftware\\Brave-Browser\\Application\\brave.exe"]),
       "/usr/bin/brave-browser",
@@ -84,19 +85,10 @@ export const CHROME_FAMILY_CANDIDATES = [
     ],
   },
   {
-    id: "edge",
-    name: "Edge",
-    env: process.env.EDGE_PATH,
-    paths: [
-      ...windowsPaths(["Microsoft\\Edge\\Application\\msedge.exe"]),
-      "/usr/bin/microsoft-edge-stable",
-      "/usr/bin/microsoft-edge",
-    ],
-  },
-  {
     id: "vivaldi",
     name: "Vivaldi",
     env: process.env.VIVALDI_PATH,
+    exes: ["vivaldi.exe", "vivaldi", "vivaldi-stable"],
     paths: [
       ...windowsPaths(["Vivaldi\\Application\\vivaldi.exe"]),
       "/usr/bin/vivaldi-stable",
@@ -107,6 +99,7 @@ export const CHROME_FAMILY_CANDIDATES = [
     id: "opera",
     name: "Opera",
     env: process.env.OPERA_PATH,
+    exes: ["opera.exe", "opera"],
     paths: [
       ...windowsPaths([
         "Programs\\Opera\\opera.exe",
@@ -127,16 +120,20 @@ export function resolveThorium() {
  * Every installed Chrome-family browser as { id, name, path }.
  *
  * Each browser is resolved independently and the first path not already
- * claimed wins, so one broken override cannot hide a real install. On this
- * box CHROME_PATH named a Thorium wrapper: taking the first hit would have
- * audited Thorium twice and reported no Chrome at all. Now the override still
- * resolves, but Chrome falls through to its own install path.
+ * claimed wins, so one browser's path cannot be audited twice under two names.
  */
+/** True when the path's file name is one this browser actually ships. */
+function looksLikeBrowser(path, exes) {
+  const name = (path.split(/[\\/]/).pop() ?? "").toLowerCase();
+  return exes.includes(name);
+}
+
 export function resolveChromeFamily() {
   const claimed = new Set();
   const found = [];
-  for (const { id, name, env, paths } of CHROME_FAMILY_CANDIDATES) {
-    for (const candidate of [env, ...paths].filter(Boolean)) {
+  for (const { id, name, env, exes, paths } of CHROME_FAMILY_CANDIDATES) {
+    const override = env && looksLikeBrowser(env, exes) ? [env] : [];
+    for (const candidate of [...override, ...paths]) {
       const path = resolveBrowserBinary([candidate]);
       if (!path || claimed.has(path)) continue;
       claimed.add(path);
@@ -155,4 +152,13 @@ export function hasChromeFamily() {
 /** True when the Thorium binary exists and is a real executable. */
 export function hasThorium() {
   return resolveThorium() !== "";
+}
+
+/**
+ * Binary for the single-browser checks (perf matrix, Lighthouse matrix):
+ * Chrome first, then Chromium, then any other audited family. Never returns a
+ * Thorium or Edge path, per the owner's request to stop driving those.
+ */
+export function resolvePrimaryChromium() {
+  return resolveChromeFamily()[0]?.path ?? "";
 }
