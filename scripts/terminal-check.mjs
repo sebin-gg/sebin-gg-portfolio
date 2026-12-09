@@ -12,7 +12,7 @@
  */
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { requireBuild, serve } from "./lib/browser-check.mjs";
+import { requireBuild, serve, stopServer } from "./lib/browser-check.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -69,5 +69,5 @@ try {
   if (failed) process.exit(1);
   console.log(`✔ Terminal-browser check passed (${available.map((e) => e.cmd).join(", ")}).`);
 } finally {
-  server.kill("SIGTERM");
+  stopServer(server);
 }

@@ -11,6 +11,7 @@
  * these so the assertions stay identical across engines.
  */
 import { spawnPnpm } from "./launch-pnpm.mjs";
+import { spawnSync } from "node:child_process"; // skipcq: JS-0833 — ESM parsed with sourceType: script
 import { existsSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -23,6 +24,23 @@ export function requireBuild() {
     console.error("No build found — run `pnpm build` first.");
     process.exit(1);
   }
+}
+
+/**
+ * Stop a server started by serve().
+ *
+ * `server.kill()` signals the `node <pnpm.js> start` process, but `next start`
+ * is its child: on Windows the child survives the parent and keeps the port
+ * bound, so the next check step finds a stale build listening and fails on
+ * mismatched chunk URLs. Kill the whole tree there.
+ */
+export function stopServer(server) {
+  if (!server?.pid) return;
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(server.pid), "/T", "/F"], { stdio: "ignore" });
+    return;
+  }
+  server.kill("SIGTERM");
 }
 
 export async function serve(port) {
@@ -40,7 +58,7 @@ export async function serve(port) {
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  server.kill("SIGTERM");
+  stopServer(server);
   throw new Error(`Server did not start on :${port} in time`);
 }
 

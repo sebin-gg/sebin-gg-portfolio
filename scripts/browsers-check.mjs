@@ -17,6 +17,7 @@ import {
   requireBuild,
   root,
   serve,
+  stopServer,
 } from "./lib/browser-check.mjs";
 import { resolveChromeFamily } from "./lib/browser-candidates.mjs";
 
@@ -61,5 +62,5 @@ try {
   }
   console.log(`✔ All ${results.length} browser(s) passed.`);
 } finally {
-  server.kill("SIGTERM");
+  stopServer(server);
 }

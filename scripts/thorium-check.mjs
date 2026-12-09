@@ -9,7 +9,15 @@
  * Usage: pnpm build && node scripts/thorium-check.mjs
  */
 import { resolve } from "node:path";
-import { checkSite, launch, report, requireBuild, root, serve } from "./lib/browser-check.mjs";
+import {
+  checkSite,
+  launch,
+  report,
+  requireBuild,
+  root,
+  serve,
+  stopServer,
+} from "./lib/browser-check.mjs";
 import { resolveThorium } from "./lib/browser-candidates.mjs";
 
 const executablePath = resolveThorium();
@@ -35,5 +43,5 @@ try {
   if (!report("Thorium", failures)) process.exit(1);
   console.log("✔ Thorium check passed! Screenshots saved in docs/screenshots/thorium/");
 } finally {
-  server.kill("SIGTERM");
+  stopServer(server);
 }
