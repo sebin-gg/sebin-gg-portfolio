@@ -8,19 +8,11 @@
  *
  * Usage: pnpm build && node scripts/thorium-check.mjs
  */
-import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { checkSite, launch, report, requireBuild, root, serve } from "./lib/browser-check.mjs";
-import { resolveBrowserBinary } from "./lib/browser-binary.mjs";
+import { resolveThorium } from "./lib/browser-candidates.mjs";
 
-const THORIUM_PATHS = [
-  process.env.THORIUM_PATH,
-  "/usr/bin/thorium-browser",
-  "/usr/bin/thorium",
-  `${process.env.HOME}/.local/bin/thorium`,
-].filter(Boolean);
-
-const executablePath = resolveBrowserBinary(THORIUM_PATHS);
+const executablePath = resolveThorium();
 
 if (!executablePath) {
   console.error("✗ Thorium browser not found. Set THORIUM_PATH or install thorium-browser.");

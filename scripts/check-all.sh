@@ -75,20 +75,25 @@ else
   echo "! lynx/w3m/links not installed — skipping terminal browser check"
 fi
 
-if command -v thorium-browser >/dev/null 2>&1 || [[ -x /usr/bin/thorium-browser ]]; then
+# Browser discovery, not `command -v`: on Windows the installers put no
+# launcher on PATH, so name lookups reported "none" for browsers that are
+# installed. browser-availability.mjs asks the same discovery the checks use.
+if THORIUM=$(node scripts/browser-availability.mjs thorium 2>/dev/null); then
   step "Thorium browser check (Puppeteer)"
+  echo "  found: $THORIUM"
   pnpm check:thorium || fail "pnpm check:thorium"
+else
+  echo "! Thorium not found — skipping Thorium browser check"
 fi
 
 # Chrome-family discovery sweep: only when another engine actually exists
 # locally (otherwise chromium e2e above already covered it).
-CHROME_FAMILY=""
-for b in google-chrome google-chrome-stable chromium chromium-browser brave-browser microsoft-edge vivaldi opera; do
-  if command -v "$b" >/dev/null 2>&1; then CHROME_FAMILY=1; break; fi
-done
-if [[ -n "$CHROME_FAMILY" ]]; then
+if CHROME_FAMILY=$(node scripts/browser-availability.mjs chrome-family 2>/dev/null); then
   step "Chrome-family sweep (puppeteer-core discovery)"
+  echo "$CHROME_FAMILY" | while read -r id path; do echo "  found: $id ($path)"; done
   pnpm check:browsers || fail "pnpm check:browsers"
+else
+  echo "! No Chrome-family browser found — skipping Chrome-family sweep"
 fi
 
 step "Core Web Vitals Matrix (4G/3G/2G/Slow 2G + 20x CPU throttling)"
