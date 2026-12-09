@@ -62,6 +62,12 @@ echo "✔ unit tests, build and browser install all passed."
 step "CRAP gate (< 6, uses unit coverage above)"
 pnpm crap:gate || fail "pnpm crap:gate"
 
+# Run the perf matrix while the host is still relatively quiet (before the
+# heavier e2e / browser sweeps), so 20x CPU throttling is less affected by
+# host contention.
+step "Core Web Vitals Matrix (4G/3G/2G/Slow 2G + 20x CPU throttling)"
+pnpm test:perf || fail "pnpm test:perf"
+
 step "E2E tests (Playwright: chromium/firefox/webkit/mobile)"
 pnpm test:e2e || fail "pnpm test:e2e"
 
@@ -90,9 +96,6 @@ if CHROME_FAMILY=$(node scripts/browser-availability.mjs chrome-family 2>/dev/nu
 else
   echo "! No Chrome-family browser found — skipping Chrome-family sweep"
 fi
-
-step "Core Web Vitals Matrix (4G/3G/2G/Slow 2G + 20x CPU throttling)"
-pnpm test:perf || fail "pnpm test:perf"
 
 echo
 echo "✔ All checks passed."
