@@ -84,26 +84,27 @@ test.describe("home page", () => {
             viewport: document.documentElement.clientWidth,
           };
         });
+        const cell = box.cell;
+        const card = box.card;
         const label = `${path} hero email at ${width}px`;
         expect(box.link.width, `${label} has no width`).toBeGreaterThan(0);
-        expect(box.cell, `${label} is not inside a fact cell`).not.toBeNull();
-        expect(box.card, `${label} is not inside the highlights card`).not.toBeNull();
+        expect(cell, `${label} is not inside a fact cell`).not.toBeNull();
+        expect(card, `${label} is not inside the highlights card`).not.toBeNull();
+        if (!cell || !card) throw new Error(`${label} missing cell or card`);
         expect(box.link.left, `${label} starts left of its cell`).toBeGreaterThanOrEqual(
-          box.cell!.left - 0.5,
+          cell.left - 0.5,
         );
-        expect(box.link.right, `${label} overruns its cell`).toBeLessThanOrEqual(
-          box.cell!.right + 0.5,
-        );
+        expect(box.link.right, `${label} overruns its cell`).toBeLessThanOrEqual(cell.right + 0.5);
         expect(box.link.right, `${label} is clipped by the card`).toBeLessThanOrEqual(
-          box.card!.right + 0.5,
+          card.right + 0.5,
         );
         expect(box.link.right, `${label} leaves the viewport`).toBeLessThanOrEqual(
           box.viewport + 0.5,
         );
         expect(
-          box.card!.scrollWidth,
+          card.scrollWidth,
           `${label} card scrolls horizontally (content clipped)`,
-        ).toBeLessThanOrEqual(box.card!.clientWidth + 1);
+        ).toBeLessThanOrEqual(card.clientWidth + 1);
         // clientWidth excludes the vertical scrollbar, so a sub-scrollbar
         // overflow cannot hide inside the innerWidth difference.
         expect(
