@@ -150,6 +150,7 @@
     "shyui",
     "sitewide",
     "skipcq",
+    "NOSONAR",
     "slowlang",
     "sourcery",
     "spawnable",
