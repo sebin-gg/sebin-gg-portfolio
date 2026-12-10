@@ -37,7 +37,9 @@ export function requireBuild() {
 export function stopServer(server) {
   if (!server?.pid) return;
   if (process.platform === "win32") {
-    spawnSync("taskkill", ["/pid", String(server.pid), "/T", "/F"], { stdio: "ignore" });
+    spawnSync("C:\\Windows\\System32\\taskkill.exe", ["/pid", String(server.pid), "/T", "/F"], {
+      stdio: "ignore",
+    });
     return;
   }
   server.kill("SIGTERM");
@@ -49,7 +51,8 @@ export async function serve(port) {
     stdio: "ignore",
   });
   const base = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 60; i++) {
+  const waitForReady = async (attemptsLeft) => {
+    if (attemptsLeft <= 0) return undefined;
     try {
       const res = await fetch(base);
       if (res.ok) return { server, base };
@@ -57,9 +60,14 @@ export async function serve(port) {
       /* not up yet */
     }
     await new Promise((r) => setTimeout(r, 500));
+    return waitForReady(attemptsLeft - 1);
+  };
+  const ready = await waitForReady(60);
+  if (!ready) {
+    stopServer(server);
+    throw new Error(`Server did not start on :${port} in time`);
   }
-  stopServer(server);
-  throw new Error(`Server did not start on :${port} in time`);
+  return ready;
 }
 
 /** Shared view matrix: both theme × both device class + narrow /blog widths. */

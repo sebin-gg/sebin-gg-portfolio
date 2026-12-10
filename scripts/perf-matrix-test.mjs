@@ -326,7 +326,7 @@ try {
       });
 
       const targetUrl = base + config.route;
-      await page.goto(targetUrl, { waitUntil: "load", timeout: 120000 });
+      await page.goto(targetUrl, { waitUntil: "load", timeout: 120000 }); // NOSONAR: sequential perf runs must await each navigation
 
       await page.evaluate(() => document.fonts.ready);
 
@@ -350,7 +350,7 @@ try {
       await page.close();
     }
 
-    const best = runs.reduce((a, b) => (a.lcp <= b.lcp ? a : b));
+    const best = runs.reduce((a, b) => (a.lcp <= b.lcp ? a : b), runs[0]);
     const clsPassed = best.cls <= config.clsLimit;
     const lcpPassed = best.lcp <= config.lcpLimit;
     const passed = clsPassed && lcpPassed;
