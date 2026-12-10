@@ -103,8 +103,13 @@ it human-voiced, typographic apostrophes only.
    analytics, or heavy JS. The sole analytics exception is the owner-requested Microsoft
    Clarity tag (`src/lib/clarity.ts`, PR #135): server-rendered inline bootstrap, production
    host only, terminal panel masked — any further analytics still requires the same explicit
-   owner sign-off. New interactive UI = tiny isolated client component only. Self-host fonts
-   via `next/font`, never a CDN link.
+   owner sign-off. New interactive UI = tiny isolated client component only. Self-host fonts,
+   never a CDN link: Latin faces use `next/font`, and the two Indic faces are
+   declared as `@font-face` from `public/fonts` because `next/font` hoists every
+   face it declares into every route's preload list — which put both Noto files
+   on the English routes and broke the Slow 2G LCP budget. Keep the Indic
+   `@font-face` rules and their per-locale preload in step; see
+   `src/app/(root)/globals.css` and `src/app/[locale]/layout.tsx`.
 2. **Content lives in `src/lib/site.ts`.** Copy, links, projects, experience — update data there,
    not inside components. Keep copy human-voiced (no AI tells), with typographic apostrophes —
    the unslop skill's `references/core-contract.md` (`.agents/skills/unslop/`) is the standard
