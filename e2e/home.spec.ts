@@ -191,7 +191,7 @@ test.describe("home page", () => {
 
   test("exposes social sharing meta tags for LinkedIn and X", async ({ page }) => {
     await page.goto("/");
-    const meta = async (selector: string, attr = "content") =>
+    const meta = (selector: string, attr = "content") =>
       page.locator(selector).first().getAttribute(attr);
 
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
