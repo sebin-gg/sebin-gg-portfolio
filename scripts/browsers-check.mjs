@@ -8,7 +8,6 @@
  * Usage: pnpm build && pnpm check:browsers
  * Env:   BROWSERS="chrome,edge" to restrict, CHECK_CONCURRENCY=2 (default).
  */
-import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   checkSite,
@@ -18,39 +17,14 @@ import {
   requireBuild,
   root,
   serve,
+  stopServer,
 } from "./lib/browser-check.mjs";
-
-const CANDIDATES = [
-  [
-    "thorium",
-    "Thorium",
-    ["/usr/bin/thorium-browser", "/usr/bin/thorium", `${process.env.HOME}/.local/bin/thorium`],
-  ],
-  [
-    "chrome",
-    "Chrome",
-    ["/usr/bin/google-chrome-stable", "/usr/bin/google-chrome", "/opt/google/chrome/chrome"],
-  ],
-  [
-    "chromium",
-    "Chromium",
-    ["/usr/bin/chromium-browser", "/usr/bin/chromium", "/snap/bin/chromium"],
-  ],
-  ["brave", "Brave", ["/usr/bin/brave-browser", "/usr/bin/brave"]],
-  ["edge", "Edge", ["/usr/bin/microsoft-edge-stable", "/usr/bin/microsoft-edge"]],
-  ["vivaldi", "Vivaldi", ["/usr/bin/vivaldi-stable", "/usr/bin/vivaldi"]],
-  ["opera", "Opera", ["/usr/bin/opera"]],
-];
+import { resolveChromeFamily } from "./lib/browser-candidates.mjs";
 
 const wanted = process.env.BROWSERS?.split(",").map((s) => s.trim().toLowerCase()) ?? null;
-const found = CANDIDATES.flatMap(([id, name, paths]) =>
-  paths
-    .filter((p) => existsSync(p))
-    .map((p) => ({ id, name, path: process.env[`${id.toUpperCase()}_PATH`] ?? p })),
-)
-  .filter(({ id }) => !wanted || wanted.includes(id))
-  // Same binary can appear under several candidate paths — audit each once.
-  .filter((entry, i, all) => all.findIndex((e) => e.path === entry.path) === i);
+// Discovery (including Windows install paths) lives in browser-candidates.mjs
+// so `check-all.sh` gates on exactly the browsers this sweep can launch.
+const found = resolveChromeFamily().filter(({ id }) => !wanted || wanted.includes(id));
 
 if (found.length === 0) {
   console.error(
@@ -88,5 +62,5 @@ try {
   }
   console.log(`✔ All ${results.length} browser(s) passed.`);
 } finally {
-  server.kill("SIGTERM");
+  stopServer(server);
 }
