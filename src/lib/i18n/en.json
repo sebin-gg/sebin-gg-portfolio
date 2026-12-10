@@ -76,9 +76,21 @@
       "Student Ambassador",
       "Backend & AI Engineer",
       "Participant",
-      "Hackathon Winner"
+      "Hackathon Winner",
+      "Winner",
+      "Global Nominee",
+      "Campus Crew Member"
     ],
-    "periods": ["Apr 2026 – present", "Dec 2025 – Apr 2026", "2025", "2025", "Aug 2025"],
+    "periods": [
+      "Apr 2026 – present",
+      "Dec 2025 – Apr 2026",
+      "2025",
+      "2025",
+      "Aug 2025",
+      "2025",
+      "2025",
+      "2026"
+    ],
     "summaries": [
       [
         "Coordinate engineering projects and technical workshops for the student computer science association.",
@@ -96,7 +108,10 @@
       [
         "Built TortoiseLang (slowlang) — a satirical programming language and IDE enforcing typing cadence with real-time velocity monitoring and ASCII feedback.",
         "Won first place at TinkerHub Useless Projects 2.0 for creative software engineering and humorous event-driven architecture."
-      ]
+      ],
+      ["Won Bugsmash 2025 at IEEE CS SB CEC."],
+      ["Named a global nominee for the NASA Space Apps Challenge 2025."],
+      ["Joined HackerRank as a Campus Crew Member."]
     ]
   },
   "projects": {
@@ -117,7 +132,14 @@
       "Compresses prompts in-browser for ChatGPT, Claude and Gemini: regex pre-clean plus a five-stage optimizer, fully local and network-free. Ollama or the containerized companion joins only past 280 characters, racing a 3-second deadline.",
       "One 695-line C# file on the Win32 API: polls the foreground window every 50 ms and parks maximized title bars 40 px above the screen edge. Mouse to the top 2 px slides the bar back down; Ctrl+Alt+S pauses, Ctrl+Alt+T toggles per app."
     ],
-    "highlights": ["Useless Projects 2.0 by TinkerHub", "", "", "security", "privacy", ""],
+    "highlights": [
+      "Winner, Useless Projects 2.0 · on npm & PyPI",
+      "",
+      "",
+      "security",
+      "privacy",
+      ""
+    ],
     "liveDemo": "Live demo",
     "onGithub": "{name} on GitHub",
     "moreExperiments": "More experiments on"

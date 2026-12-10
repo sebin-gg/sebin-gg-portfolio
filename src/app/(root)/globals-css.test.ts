@@ -32,6 +32,33 @@ describe("section fade-up animation", () => {
   });
 });
 
+describe("indic font stack", () => {
+  it("falls back per-glyph: Geist first, then the locale indic face, then system", () => {
+    const stack = css.match(/--font-sans:\s*([^;]+);/)?.[1] ?? "";
+    const geist = stack.indexOf("var(--font-geist-sans)");
+    const indic = stack.indexOf("var(--font-indic-sans");
+    const system = stack.indexOf("ui-sans-serif, system-ui");
+    expect(geist).toBeGreaterThanOrEqual(0);
+    expect(indic).toBeGreaterThan(geist);
+    expect(system).toBeGreaterThan(indic);
+  });
+
+  it("keeps a fallback inside the indic var() so English routes stay valid", () => {
+    expect(css).toMatch(/var\(--font-indic-sans,\s*[^)]+\)/);
+  });
+
+  it("places the indic face in the mono stack after the latin faces", () => {
+    const stack = css.match(/--font-mono:\s*([^;]+);/)?.[1] ?? "";
+    const latin = stack.indexOf("Menlo");
+    const indic = stack.indexOf("var(--font-indic-sans");
+    const mono = stack.lastIndexOf("monospace");
+    expect(latin).toBeGreaterThanOrEqual(0);
+    expect(indic).toBeGreaterThan(latin);
+    expect(mono).toBeGreaterThan(indic);
+    expect(stack).toMatch(/var\(--font-indic-sans,\s*ui-monospace\)/);
+  });
+});
+
 describe("?motion=on load-in cue", () => {
   it("plays a one-shot page-enter animation on #main", () => {
     expect(css).toContain("@keyframes page-enter");

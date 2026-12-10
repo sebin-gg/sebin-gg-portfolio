@@ -3,7 +3,12 @@
 module.exports = {
   ci: {
     collect: {
-      url: ["http://127.0.0.1:3100/", "http://127.0.0.1:3100/blog"],
+      url: [
+        "http://127.0.0.1:3100/",
+        "http://127.0.0.1:3100/blog",
+        "http://127.0.0.1:3100/hi",
+        "http://127.0.0.1:3100/ml",
+      ],
       numberOfRuns: 3,
       settings: {
         // Mobile emulation + simulated slow-4G throttling — the 2G/3G budget.
@@ -24,7 +29,7 @@ module.exports = {
       assertions: {
         // Hard floors. Performance is scored on the same simulated slow-4G run
         // and aggregated over 3 runs, which smooths out run-to-run noise.
-        "categories:performance": ["error", { minScore: 0.85 }],
+        "categories:performance": ["error", { minScore: 0.85, aggregationMethod: "median" }],
         "categories:accessibility": ["error", { minScore: 0.95 }],
         "categories:best-practices": ["error", { minScore: 0.9 }],
         "categories:seo": ["error", { minScore: 0.9 }],

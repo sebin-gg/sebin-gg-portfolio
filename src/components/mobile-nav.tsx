@@ -39,19 +39,21 @@ function ToggleIcon({ open }: { readonly open: boolean }) {
  * Mobile menu. Local state is the only client concern; labels and the
  * resolved nav list arrive via props from the server-rendered header.
  */
-export function MobileNav({
+export const MobileNav = ({
   items,
   navLabel,
   openLabel,
   closeLabel,
   resumeLabel,
+  className = "lg:hidden",
 }: {
   readonly items: readonly ResolvedNavItem[];
   readonly navLabel: string;
   readonly openLabel: string;
   readonly closeLabel: string;
   readonly resumeLabel: string;
-}) {
+  readonly className?: string;
+}) => {
   const [open, setOpen] = useState(false);
   const label = open ? closeLabel : openLabel;
 
@@ -60,7 +62,7 @@ export function MobileNav({
   }
 
   return (
-    <div className="lg:hidden">
+    <div className={className}>
       <button
         type="button"
         aria-label={label}
@@ -99,4 +101,4 @@ export function MobileNav({
       ) : null}
     </div>
   );
-}
+};

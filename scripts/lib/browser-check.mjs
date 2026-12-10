@@ -11,6 +11,7 @@
  * these so the assertions stay identical across engines.
  */
 import { spawnPnpm } from "./launch-pnpm.mjs";
+import { spawnSync } from "node:child_process"; // skipcq: JS-0833 — ESM parsed with sourceType: script
 import { existsSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -25,13 +26,33 @@ export function requireBuild() {
   }
 }
 
+/**
+ * Stop a server started by serve().
+ *
+ * `server.kill()` signals the `node <pnpm.js> start` process, but `next start`
+ * is its child: on Windows the child survives the parent and keeps the port
+ * bound, so the next check step finds a stale build listening and fails on
+ * mismatched chunk URLs. Kill the whole tree there.
+ */
+export function stopServer(server) {
+  if (!server?.pid) return;
+  if (process.platform === "win32") {
+    spawnSync("C:\\Windows\\System32\\taskkill.exe", ["/pid", String(server.pid), "/T", "/F"], {
+      stdio: "ignore",
+    });
+    return;
+  }
+  server.kill("SIGTERM");
+}
+
 export async function serve(port) {
   const server = spawnPnpm(["start", "--port", String(port)], {
     cwd: root,
     stdio: "ignore",
   });
   const base = `http://127.0.0.1:${port}`;
-  for (let i = 0; i < 60; i++) {
+  const waitForReady = async (attemptsLeft) => {
+    if (attemptsLeft <= 0) return undefined;
     try {
       const res = await fetch(base);
       if (res.ok) return { server, base };
@@ -39,9 +60,14 @@ export async function serve(port) {
       /* not up yet */
     }
     await new Promise((r) => setTimeout(r, 500));
+    return waitForReady(attemptsLeft - 1);
+  };
+  const ready = await waitForReady(60);
+  if (!ready) {
+    stopServer(server);
+    throw new Error(`Server did not start on :${port} in time`);
   }
-  server.kill("SIGTERM");
-  throw new Error(`Server did not start on :${port} in time`);
+  return ready;
 }
 
 /** Shared view matrix: both theme × both device class + narrow /blog widths. */

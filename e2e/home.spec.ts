@@ -47,6 +47,76 @@ test.describe("home page", () => {
     await expect(page.getByRole("complementary", { name: "Profile highlights" })).toBeVisible();
   });
 
+  test("keeps the hero email on one line at narrow and laptop widths", async ({ page }) => {
+    // The mobile project is iPhone 12 (390px), so 320px needs its own viewport.
+    // 1024px is where the hero turns two-column and the card gets narrow; both
+    // widths wrapped before the fix. /ml labels are Indic script and make the
+    // row tighter than English, hence both routes.
+    for (const width of [320, 1024]) {
+      for (const path of ["/", "/ml"]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path);
+        // display: swap can change metrics mid-check; wait for the faces.
+        await page.evaluate(() => document.fonts.ready);
+        const email = page.locator('aside a[href^="mailto:"]').first();
+        await expect(email).toBeVisible();
+        const lines = await email.evaluate(
+          (el) => new Set(Array.from(el.getClientRects()).map((rect) => Math.round(rect.top))).size,
+        );
+        expect(lines, `${path} hero email line count at ${width}px`).toBe(1);
+        // One unwrapped rect is not enough: a line wider than the card is
+        // clipped by its overflow-hidden box and the page-level overflow check
+        // cannot see it. Pin the link inside its cell, the card and the
+        // viewport, and prove the card itself has nothing to scroll.
+        const box = await email.evaluate((el) => {
+          const link = el.getBoundingClientRect();
+          const cell = el.closest("dd")?.getBoundingClientRect();
+          const card = el.closest("aside") as HTMLElement | null;
+          return {
+            link: { left: link.left, right: link.right, width: link.width },
+            cell: cell && { left: cell.left, right: cell.right },
+            card: card && {
+              left: card.getBoundingClientRect().left,
+              right: card.getBoundingClientRect().right,
+              scrollWidth: card.scrollWidth,
+              clientWidth: card.clientWidth,
+            },
+            viewport: document.documentElement.clientWidth,
+          };
+        });
+        const cell = box.cell;
+        const card = box.card;
+        const label = `${path} hero email at ${width}px`;
+        expect(box.link.width, `${label} has no width`).toBeGreaterThan(0);
+        expect(cell, `${label} is not inside a fact cell`).not.toBeNull();
+        expect(card, `${label} is not inside the highlights card`).not.toBeNull();
+        if (!cell || !card) throw new Error(`${label} missing cell or card`);
+        expect(box.link.left, `${label} starts left of its cell`).toBeGreaterThanOrEqual(
+          cell.left - 0.5,
+        );
+        expect(box.link.right, `${label} overruns its cell`).toBeLessThanOrEqual(cell.right + 0.5);
+        expect(box.link.right, `${label} is clipped by the card`).toBeLessThanOrEqual(
+          card.right + 0.5,
+        );
+        expect(box.link.right, `${label} leaves the viewport`).toBeLessThanOrEqual(
+          box.viewport + 0.5,
+        );
+        expect(
+          card.scrollWidth,
+          `${label} card scrolls horizontally (content clipped)`,
+        ).toBeLessThanOrEqual(card.clientWidth + 1);
+        // clientWidth excludes the vertical scrollbar, so a sub-scrollbar
+        // overflow cannot hide inside the innerWidth difference.
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          ),
+          `${path} horizontal overflow at ${width}px`,
+        ).toBe(true);
+      }
+    }
+  });
+
   test("all section anchors point at elements that exist", async ({ page }) => {
     await page.goto("/");
     const hashLinks = page.locator('a[href^="#"]');
@@ -122,7 +192,7 @@ test.describe("home page", () => {
 
   test("exposes social sharing meta tags for LinkedIn and X", async ({ page }) => {
     await page.goto("/");
-    const meta = async (selector: string, attr = "content") =>
+    const meta = (selector: string, attr = "content") =>
       page.locator(selector).first().getAttribute(attr);
 
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);

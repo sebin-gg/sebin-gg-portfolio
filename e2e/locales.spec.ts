@@ -72,6 +72,55 @@ test.describe("localized routes", () => {
     });
   }
 
+  test("locale routes preload only their own Indic face", async ({ page }) => {
+    const fontPreloads = () =>
+      page
+        .locator('link[rel="preload"][as="font"]')
+        .evaluateAll((links) =>
+          links.map((link) => new URL((link as HTMLLinkElement).href).pathname),
+        );
+    const indicFamily = async () =>
+      (
+        await page.evaluate(() =>
+          getComputedStyle(document.documentElement).getPropertyValue("--font-indic-sans"),
+        )
+      ).trim();
+
+    await page.goto("/");
+    const englishPreloads = await fontPreloads();
+    // English routes pay for Geist only: the Indic faces are no longer declared
+    // through next/font, which hoisted both of them into every route (~209 KB
+    // unused, 11.7s LCP on Slow 2G against the 7.5s budget in the perf matrix).
+    expect(englishPreloads.filter((path) => path.startsWith("/fonts/"))).toEqual([]);
+    expect(englishPreloads).toHaveLength(1);
+    expect(await indicFamily()).toBe("");
+
+    // Pin locale to file and locale to family. Distinctness alone was too weak:
+    // swapped assignments still looked distinct, and a variable naming the wrong
+    // primary family still passed as long as a Fallback entry was present.
+    const EXPECTED_FACES: Record<string, { file: string; family: string }> = {
+      hi: { file: "/fonts/noto-sans-devanagari-v1.woff2", family: "Noto Sans Devanagari" },
+      ml: { file: "/fonts/noto-sans-malayalam-v1.woff2", family: "Noto Sans Malayalam" },
+    };
+
+    for (const locale of LOCALES) {
+      const expected = EXPECTED_FACES[locale.code];
+      expect(expected, `no expected Indic face for ${locale.code}`).toBeTruthy();
+      await page.goto(`/${locale.code}`);
+      const preloads = await fontPreloads();
+      // Exactly the matching face on the wire, not the other script's file.
+      expect(preloads.filter((path) => path.startsWith("/fonts/"))).toEqual([expected.file]);
+      expect(preloads).toHaveLength(englishPreloads.length + 1);
+      expect(await indicFamily()).toBe(
+        `"${expected.family}", "${expected.family} Fallback", ui-sans-serif`,
+      );
+    }
+    // hi and ml must not share a face.
+    expect(new Set(Object.values(EXPECTED_FACES).map((face) => face.file)).size).toBe(
+      LOCALES.length,
+    );
+  });
+
   test("language switcher walks every locale and back", async ({ page }) => {
     const [first, second] = LOCALES;
     await page.goto("/");
@@ -81,27 +130,27 @@ test.describe("localized routes", () => {
     await page
       .getByRole("navigation", { name: getDictionary("en").common.language })
       .getByRole("link", { name: first.native })
-      .click({ force: true });
+      .click();
     // waitForURL (not toHaveURL): under heavy CI load Firefox can resolve the
     // URL assertion against the pre-navigation page; this pins the wait to
     // the navigation itself.
-    await page.waitForURL((url) => url.pathname === `/${first.code}`);
+    await page.waitForURL((url) => url.pathname === `/${first.code}`, { waitUntil: "commit" });
     await expect(page.getByRole("main")).toHaveAttribute("lang", first.code);
 
     // Same page, second locale — proves cross-locale (not just en-out) switching.
     await page
       .getByRole("navigation", { name: first.dict.common.language })
       .getByRole("link", { name: second.native })
-      .click({ force: true });
-    await page.waitForURL((url) => url.pathname === `/${second.code}`);
+      .click();
+    await page.waitForURL((url) => url.pathname === `/${second.code}`, { waitUntil: "commit" });
     await expect(page.getByRole("main")).toHaveAttribute("lang", second.code);
 
     // The switcher label is localized too — re-locate it in the last locale.
     await page
       .getByRole("navigation", { name: second.dict.common.language })
       .getByRole("link", { name: "English" })
-      .click({ force: true });
-    await page.waitForURL(/\/$/);
+      .click();
+    await page.waitForURL(/\/$/, { waitUntil: "commit" });
     await expect(page.getByRole("main")).not.toHaveAttribute("lang");
   });
 

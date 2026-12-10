@@ -242,6 +242,28 @@ export const timeline: TimelineItem[] = [
       "Won first place at TinkerHub Useless Projects 2.0 for creative software engineering and humorous event-driven architecture.",
     ],
   },
+  {
+    title: "Winner",
+    org: "Bugsmash 2025, IEEE CS SB CEC",
+    period: "2025",
+    kind: "program",
+    summary: ["Won Bugsmash 2025 at IEEE CS SB CEC."],
+  },
+  {
+    title: "Global Nominee",
+    org: "NASA Space Apps Challenge 2025",
+    href: "https://www.spaceappschallenge.org",
+    period: "2025",
+    kind: "program",
+    summary: ["Named a global nominee for the NASA Space Apps Challenge 2025."],
+  },
+  {
+    title: "Campus Crew Member",
+    org: "HackerRank",
+    period: "2026",
+    kind: "program",
+    summary: ["Joined HackerRank as a Campus Crew Member."],
+  },
 ] as const;
 
 export type Project = {
@@ -263,7 +285,7 @@ export const projects: Project[] = [
     stack: ["Python", "Tkinter", "pytest"],
     href: "https://github.com/sebin-gg/slowlang",
     demo: "https://sebin-gg.github.io/slowlang/",
-    highlight: "Useless Projects 2.0 by TinkerHub",
+    highlight: "Winner, Useless Projects 2.0 · on npm & PyPI",
   },
   {
     name: "Event Tracker",

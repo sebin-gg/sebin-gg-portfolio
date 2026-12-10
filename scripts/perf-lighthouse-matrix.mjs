@@ -35,13 +35,12 @@
  *   node scripts/perf-lighthouse-matrix.mjs --server 3100   # reuse a running server
  *
  * Requires a production build (`pnpm build`) and a Chrome/Thorium binary
- * (CHROME_PATH / THORIUM_PATH env or the usual system paths).
+ * (Chrome, then Chromium, from the install paths in lib/browser-candidates).
  */
 import { spawnPnpm } from "./lib/launch-pnpm.mjs";
-import { resolveBrowserBinary } from "./lib/browser-binary.mjs";
+import { resolvePrimaryChromium } from "./lib/browser-candidates.mjs";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import puppeteer from "puppeteer-core";
 import { createRequire } from "node:module";
 
@@ -190,25 +189,9 @@ function parseArgs(argv) {
 // Browser / server plumbing
 // ---------------------------------------------------------------------------
 
-const BROWSER_PATHS = [
-  process.env.THORIUM_PATH,
-  process.env.CHROME_PATH,
-  // Standard Windows install locations so discovery works with no env set.
-  "C:\\Program Files\\Thorium\\Application\\thorium.exe",
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  "/usr/bin/thorium-browser",
-  "/usr/bin/thorium",
-  "/usr/bin/google-chrome-stable",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-  join(homedir(), ".local", "bin", "thorium"),
-].filter(Boolean);
-
+// Chrome first, then Chromium; Thorium and Edge are excluded on request.
 function findBrowser() {
-  return resolveBrowserBinary(BROWSER_PATHS);
+  return resolvePrimaryChromium();
 }
 
 async function waitForServer(url, tries = 120) {

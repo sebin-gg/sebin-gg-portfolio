@@ -54,6 +54,10 @@ describe("Hero", () => {
       "src",
       expect.stringContaining("sebin-hero-cover.webp"),
     );
+    expect(within(card).getByRole("img", { name: profile.name })).not.toHaveAttribute(
+      "loading",
+      "lazy",
+    );
     expect(within(card).queryByText(/Education/i)).not.toBeInTheDocument();
     expect(within(card).getByRole("link", { name: links.github.handle })).toHaveAttribute(
       "href",
@@ -250,6 +254,16 @@ describe("Terminal", () => {
   it("centers the terminal panel in the section", () => {
     const { container } = render(<Terminal />);
     expect(container.querySelector(".font-mono")).toHaveClass("mx-auto");
+  });
+
+  it("keeps the panel compact with the reduced empty-transcript height", () => {
+    const { container } = render(<Terminal />);
+    const panel = container.querySelector("[data-terminal-panel]");
+    expect(panel).toHaveClass("max-w-3xl");
+    expect(panel).not.toHaveClass("max-w-4xl");
+    const well = panel?.querySelector('[aria-live="polite"]')?.parentElement;
+    expect(well).toHaveClass("min-h-40", "sm:min-h-48");
+    expect(well).not.toHaveClass("min-h-48");
   });
 
   it("labels the command group and shows its count in the status bar", () => {
