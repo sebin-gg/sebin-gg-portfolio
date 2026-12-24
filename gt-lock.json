@@ -4,17 +4,17 @@
   "entries": [
     {
       "fileId": "5e07a01c3fdfd4268c94f418eb63d2f8ccf59a165754e6ae5356b819edf03858",
-      "versionId": "8804677617a87f89f6638e5cbbe2c8a954ff361e8a191ef22bfd6c1e8822fbda",
+      "versionId": "ad4df62f0be5848cb52a693b20d519f1724e58436f690832fd7b6aedb5084fa1",
       "translations": {
         "hi": {
-          "updatedAt": "2026-12-10T05:14:14.934Z",
+          "updatedAt": "2026-12-24T16:15:14.436Z",
           "fileName": "src/lib/i18n/hi.json",
-          "postProcessHash": "11a5b64b4cd88b2b50a374ca5c15fa14a971b23da9661cb00a402d95266fdf2c"
+          "postProcessHash": "25597c924b91bd0738c6808cc6d13929cee49b9e606407871812cd6e8efaa10d"
         },
         "ml": {
-          "updatedAt": "2026-12-10T05:14:14.935Z",
+          "updatedAt": "2026-12-24T16:15:14.437Z",
           "fileName": "src/lib/i18n/ml.json",
-          "postProcessHash": "ac3df006d3c9d1f814627ec16b9609c59c41c49cc03728bbdeafbae2e30dd7b3"
+          "postProcessHash": "c12b1de7604dec0b0ca5cdbce7aaae845c1fa7b17f208dfcbbed7055de1c1741"
         }
       },
       "fileName": "src/lib/i18n/en.json"
