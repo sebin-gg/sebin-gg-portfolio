@@ -76,7 +76,7 @@
       "Student Ambassador",
       "Backend & AI Engineer",
       "Participant",
-      "Hackathon Winner",
+      "Top 22 Finalist",
       "Winner",
       "Global Nominee",
       "Campus Crew Member"
@@ -107,7 +107,7 @@
       ],
       [
         "Built TortoiseLang (slowlang) — a satirical programming language and IDE enforcing typing cadence with real-time velocity monitoring and ASCII feedback.",
-        "Won first place at TinkerHub Useless Projects 2.0 for creative software engineering and humorous event-driven architecture."
+        "Finished in the top 22 of 1,721 submissions at TinkerHub Useless Projects 2.0 for creative software engineering and humorous event-driven architecture."
       ],
       ["Won Bugsmash 2025 at IEEE CS SB CEC."],
       ["Named a global nominee for the NASA Space Apps Challenge 2025."],
@@ -125,7 +125,7 @@
       "Tray app that hides title bars of maximized windows"
     ],
     "descriptions": [
-      "Satirical Python-like language and Tkinter IDE that enforces a 30 WPM typing cap. Type faster and the ASCII turtle rage-locks you out for 2 seconds, then mocks you in haiku. The zero-install web demo plays by the same rules.",
+      "Satirical Python-like language and Tkinter IDE that enforces a 30 WPM typing cap. Type faster and the ASCII turtle rage-locks you out for 2 seconds, then mocks you in haiku. The zero-install web demo plays by the same rules. Published on npm and PyPI: 600+ installs in its first month.",
       "Full-stack event manager built for the FOCES Volunteer Project. FastAPI + Pydantic backend with two endpoints, live search filter and localStorage persistence on the front end. Live on GitHub Pages.",
       "Volunteers log impact across six tracks at 10 points per journal entry, earning titles from their top three. Express 5 REST API behind bcrypt hashing, 7-day JWTs and three rate-limit tiers: 300, 120 and 20 requests per 15 minutes.",
       "Simulated SOC dashboard: streaming attack-log feed, a one-button incident workflow, copyable iptables mitigations and an auto-generated CISO post-mortem. Optional analysis via local Ollama (qwen2.5:3b), with static fallbacks for five threat types.",
@@ -133,7 +133,7 @@
       "One 695-line C# file on the Win32 API: polls the foreground window every 50 ms and parks maximized title bars 40 px above the screen edge. Mouse to the top 2 px slides the bar back down; Ctrl+Alt+S pauses, Ctrl+Alt+T toggles per app."
     ],
     "highlights": [
-      "Winner, Useless Projects 2.0 · on npm & PyPI",
+      "Top 22 of 1,721 · Useless Projects 2.0",
       "",
       "",
       "security",
@@ -174,7 +174,7 @@
       "Project Coordinator",
       "Student Ambassador",
       "Bootcamp trainee 2025",
-      "Hackathon winner, Useless Projects 2.0"
+      "Top 22, Useless Projects 2.0"
     ]
   },
   "recommendations": {
