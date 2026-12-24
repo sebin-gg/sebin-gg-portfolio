@@ -40,7 +40,7 @@ export const blogPosts: BlogPost[] = [
     slug: "slowlang-a-language-that-punishes-fast-typing",
     title: "I built a programming language that punishes you for typing too fast",
     description:
-      "SlowLang is a sarcastic, Python-like language and IDE that enforces slow, mindful typing — winner of TinkerHub Useless Projects 2.0.",
+      "SlowLang is a sarcastic, Python-like language and IDE that enforces slow, mindful typing — top 22 of 1,721 submissions at TinkerHub Useless Projects 2.0.",
     publishedAt: "2026-11-09",
     body: [
       {
@@ -68,11 +68,11 @@ export const blogPosts: BlogPost[] = [
       { kind: "h2", text: "Why build something useless on purpose" },
       {
         kind: "p",
-        text: "The hackathon’s whole point was creativity over practicality. Building a joke with craft taught us more than a CRUD app would have: state machines, desktop UI with Tkinter, packaging a Python project properly, and porting the same behavior to a WASM runtime for the web demo. Also, it won — SlowLang took first place at Useless Projects 2.0.",
+        text: "The hackathon’s whole point was creativity over practicality. Building a joke with craft taught us more than a CRUD app would have: state machines, desktop UI with Tkinter, packaging a Python project properly, and porting the same behavior to a WASM runtime for the web demo. Also, it placed — SlowLang made the top 22 of 1,721 submissions at Useless Projects 2.0.",
       },
       {
         kind: "p",
-        text: "I wrote about the event itself [on LinkedIn](https://www.linkedin.com/posts/sebin-m_uselessprojects-creativity-innovation-activity-7364503415713943552-sttp) earlier, and posted [the winner announcement](https://www.linkedin.com/posts/sebin-m_excited-to-share-that-our-project-slowlang-activity-7377585860021669888-JQKx) when the results came out.",
+        text: "I wrote about the event itself [on LinkedIn](https://www.linkedin.com/posts/sebin-m_uselessprojects-creativity-innovation-activity-7364503415713943552-sttp) earlier, and posted [the results announcement](https://www.linkedin.com/posts/sebin-m_excited-to-share-that-our-project-slowlang-activity-7377585860021669888-JQKx) when the results came out.",
       },
       { kind: "h2", text: "Try it / steal it" },
       {
