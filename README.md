@@ -103,14 +103,14 @@ them with the `skill` tool. `AGENTS.md` tells agents which ones to use when work
 | Tool / skill | What it does                                                                    | How to use                                                                       |
 | ------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `Serena MCP` | Finds symbols and references across the codebase                                | Use when configured for symbol lookup, cross-file analysis, or larger refactors. |
-| `caveman`    | Token-reducing terse mode — cuts output tokens while keeping technical accuracy | Load `skill:caveman`; levels `lite / full / ultra`; `cave off` exits         |
+| `caveman`    | Token-reducing terse mode — cuts output tokens while keeping technical accuracy | Load `skill:caveman`; levels `lite / full / ultra`; `cave off` exits           |
 | `unslop`     | Strips AI tells / redundancy from user-visible copy, with bundled scanners      | `skill:unslop`; `scripts/banned_phrase_scan.py` etc. for audits                  |
 
-Install any community skill into the repo:
+Install the required `unslop` skill from `theclaymethod/unslop` into the repo:
 
 ```bash
 npx skills add <owner/repo> --list       # preview a repo's skills
-npx skills add <owner/repo> --skill <name> --yes   # install into .agents/skills/
+npx skills add theclaymethod/unslop --skill unslop --yes   # install into .agents/skills/
 ```
 
 Related speed tooling: `pnpm perf:matrix` (the full Lighthouse sweep), `pnpm test:perf`

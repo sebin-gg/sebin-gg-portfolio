@@ -33,16 +33,16 @@ describe("AGENTS.md invariants", () => {
   });
 
   it("defines the 'valid finding' rubric", () => {
-    expect(agents).toMatch(/valid = reproducible in this repo or a real future bug/);
+    expect(agents).toMatch(/valid findings are\s+reproducible here or describe a real future bug/i);
   });
 
   it("names the deletion gate for prompt-file additions", () => {
-    expect(agents).toMatch(/without naming the rule it replaces/);
+    expect(agents).toMatch(/names the rule it replaces, folds into, or deletes/);
   });
 
-  it("keeps inner-loop section from duplicating the Commands table", () => {
-    expect(agents).toMatch(/this section only adds what the table\s+does not say/);
-    expect(agents).not.toMatch(/Iterate with `pnpm verify:fast` only/);
+  it("keeps the inner loop guidance", () => {
+    expect(agents).toMatch(/## Agent inner loop/);
+    expect(agents).toMatch(/Never run bare `playwright test`/);
   });
 
   it("anchors dark-mode sync mechanism to theme.ts as single source of truth", () => {

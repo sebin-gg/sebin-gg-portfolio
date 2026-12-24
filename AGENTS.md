@@ -1,3 +1,12 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
 
 # Project conventions
 Static-first personal portfolio: Next.js 16 (App Router), TypeScript, Tailwind v4. Content comes
@@ -88,8 +97,8 @@ If a `SKILL.md` changes, update its summary here in the same PR (see rule 10).
    - Comment `@coderabbitai review` and wait. Use `@coderabbitai full review` only after a
      rebase (the prefix is required); `@coderabbitai resume` if paused.
    - Wait for enabled reviewers (CodeRabbit, SonarCloud, Sourcery, Greptile, DeepSource;
-     unavailable bots never block). Fix all findings in one batched push. Valid = reproducible
-     here or a real future bug; otherwise reply with a reason and resolve.
+     unavailable bots never block). Fix all findings in one batched push. Valid findings are
+     reproducible here or describe a real future bug; otherwise reply with a reason and resolve.
    - Re-trigger at most once per round (free plan rate-limits, auto-pauses after 5 reviewed
      commits). If credits run out, note it on the PR and move on.
    - Done only when CodeRabbit has reviewed, SonarCloud is green and all threads are resolved.
@@ -99,6 +108,6 @@ If a `SKILL.md` changes, update its summary here in the same PR (see rule 10).
    - Stale `CHANGES_REQUESTED` after CodeRabbit's allowance runs out: never dismiss by hand.
      Push and let the `Clear stale reviews` workflow handle it, or fix what it reports.
 10. **Prompt files are maintained like code.** Every addition to `AGENTS.md` (or a skill
-    summary) names the rule it replaces, folds into or deletes. Consolidate overlaps; review
+    summary) names the rule it replaces, folds into, or deletes. Consolidate overlaps; review
     end to end quarterly (or in the `check:all` pre-PR ritual). A PR changing a rule states the
     agent-behavior delta in its body.
