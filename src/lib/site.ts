@@ -336,7 +336,7 @@ export const skills: { group: string; items: string[] }[] = [
   },
   {
     group: "Frontend",
-    items: ["React", "Next.js", "Tailwind CSS", "Tkinter", "Windows Forms"],
+    items: ["React", "Next.js", "Tailwind CSS", "Tkinter"],
   },
   {
     group: "Security & systems",
