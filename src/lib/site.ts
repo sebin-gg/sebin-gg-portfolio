@@ -233,13 +233,13 @@ export const timeline: TimelineItem[] = [
     ],
   },
   {
-    title: "Hackathon Winner",
+    title: "Top 22 Finalist",
     org: "TinkerHub Useless Projects 2.0",
     period: "Aug 2025",
     kind: "program",
     summary: [
       "Built TortoiseLang (slowlang) — a satirical programming language and IDE enforcing typing cadence with real-time velocity monitoring and ASCII feedback.",
-      "Won first place at TinkerHub Useless Projects 2.0 for creative software engineering and humorous event-driven architecture.",
+      "Finished in the top 22 of 1,721 submissions at TinkerHub Useless Projects 2.0 for creative software engineering and humorous event-driven architecture.",
     ],
   },
   {
@@ -281,11 +281,11 @@ export const projects: Project[] = [
     name: "TortoiseLang (slowlang)",
     tagline: "A language that punishes fast typing",
     description:
-      "Satirical Python-like language and Tkinter IDE that enforces a 30 WPM typing cap. Type faster and the ASCII turtle rage-locks you out for 2 seconds, then mocks you in haiku. The zero-install web demo plays by the same rules.",
+      "Satirical Python-like language and Tkinter IDE that enforces a 30 WPM typing cap. Type faster and the ASCII turtle rage-locks you out for 2 seconds, then mocks you in haiku. The zero-install web demo plays by the same rules. Published on npm and PyPI: 600+ installs in its first month.",
     stack: ["Python", "Tkinter", "pytest"],
     href: "https://github.com/sebin-gg/slowlang",
     demo: "https://sebin-gg.github.io/slowlang/",
-    highlight: "Winner, Useless Projects 2.0 · on npm & PyPI",
+    highlight: "Top 22 of 1,721 · Useless Projects 2.0",
   },
   {
     name: "Event Tracker",
@@ -420,7 +420,7 @@ export const communities: readonly Community[] = [
   { name: "OWASP Kerala", role: "Bootcamp trainee 2025" },
   {
     name: "TinkerHub",
-    role: "Hackathon winner, Useless Projects 2.0",
+    role: "Top 22, Useless Projects 2.0",
     href: tinkerHubUrl,
   },
 ];
