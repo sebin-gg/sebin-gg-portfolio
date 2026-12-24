@@ -13,7 +13,6 @@
     "playwright-report/**",
     "docs/screenshots/**",
     ".firecrawl/**",
-    "skills-lock.json",
     "gt-lock.json",
     "pnpm-lock.yaml",
     ".agents/**",

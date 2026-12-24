@@ -14,5 +14,4 @@ docs/*.pdf
 pnpm-lock.yaml
 .agents
 .claude
-skills-lock.json
 .vercel
