@@ -323,20 +323,12 @@ export const projects: Project[] = [
     href: "https://github.com/sebin-gg/brevity-prompt",
     highlight: "privacy",
   },
-  {
-    name: "ShyUI",
-    tagline: "Tray app that hides title bars of maximized windows",
-    description:
-      "One 695-line C# file on the Win32 API: polls the foreground window every 50 ms and parks maximized title bars 40 px above the screen edge. Mouse to the top 2 px slides the bar back down; Ctrl+Alt+S pauses, Ctrl+Alt+T toggles per app.",
-    stack: ["C#", "Windows Forms", "Win32 API"],
-    href: "https://github.com/sebin-gg/shyui",
-  },
 ] as const;
 
 export const skills: { group: string; items: string[] }[] = [
   {
     group: "Languages",
-    items: ["TypeScript", "JavaScript", "Python", "SQL", "Bash", "HTML5", "CSS3", "C#"],
+    items: ["TypeScript", "JavaScript", "Python", "SQL", "Bash", "HTML5", "CSS3"],
   },
   {
     group: "Backend & APIs",
