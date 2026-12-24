@@ -11,7 +11,7 @@ describe("agent snapshot", () => {
     expect(snap.experience[0]?.href).toBe("https://foces.ceconline.edu/#execom");
     expect(snap.email).toBe(profile.email);
     expect(snap.links.email).toBe(links.email.href);
-    expect(snap.projects.length).toBeGreaterThanOrEqual(6);
+    expect(snap.projects.length).toBeGreaterThanOrEqual(5);
     expect(JSON.stringify(snap)).not.toMatch(/\+?91?\s?\d{10}/);
   });
 

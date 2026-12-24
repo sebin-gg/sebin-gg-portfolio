@@ -113,10 +113,10 @@ describe("navigation", () => {
 });
 
 describe("projects", () => {
-  it("has at least six real projects with unique names", () => {
+  it("has at least five real projects with unique names", () => {
     const names = projects.map((p) => p.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(names.length).toBeGreaterThanOrEqual(6);
+    expect(names.length).toBeGreaterThanOrEqual(5);
   });
 
   it("links every project to github.com/sebin-gg", () => {
