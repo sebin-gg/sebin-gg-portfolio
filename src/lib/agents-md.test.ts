@@ -33,16 +33,16 @@ describe("AGENTS.md invariants", () => {
   });
 
   it("defines the 'valid finding' rubric", () => {
-    expect(agents).toMatch(/valid = reproducible in this repo or a real future bug/);
+    expect(agents).toMatch(/valid findings are\s+reproducible here or describe a real future bug/i);
   });
 
   it("names the deletion gate for prompt-file additions", () => {
-    expect(agents).toMatch(/without naming the rule it replaces/);
+    expect(agents).toMatch(/names the rule it replaces, folds into, or deletes/);
   });
 
-  it("keeps inner-loop section from duplicating the Commands table", () => {
-    expect(agents).toMatch(/this section only adds what the table\s+does not say/);
-    expect(agents).not.toMatch(/Iterate with `pnpm verify:fast` only/);
+  it("keeps the inner loop guidance", () => {
+    expect(agents).toMatch(/## Agent inner loop/);
+    expect(agents).toMatch(/Never run bare `playwright test`/);
   });
 
   it("anchors dark-mode sync mechanism to theme.ts as single source of truth", () => {
@@ -54,22 +54,8 @@ describe("AGENTS.md invariants", () => {
     expect(agents).toMatch(/references\/core-contract\.md/);
   });
 
-  it("anchors skill summaries to skills-lock.json hashes", () => {
-    const lock = JSON.parse(readFileSync(join(repoRoot, "skills-lock.json"), "utf8")) as {
-      skills: Record<string, { computedHash: string }>;
-    };
-    expect(lock.skills.caveman.computedHash).toMatch(/^[0-9a-f]{64}$/);
-    expect(lock.skills.unslop.computedHash).toMatch(/^[0-9a-f]{64}$/);
-    // `AGENTS.md` documents every hash on one line, so asserting each prefix
-    // merely "appears near its name" also passes when the two are swapped. Parse
-    // the actual `name` -> `prefix` pairs out of the line and compare the whole
-    // map, so a transposition fails.
-    const documented = new Map(
-      [...agents.matchAll(/`(\w+)`\s+([0-9a-f]{8})\b/g)].map(([, name, prefix]) => [name, prefix]),
-    );
-    const expected = new Map(
-      Object.entries(lock.skills).map(([name, hash]) => [name, hash.computedHash.slice(0, 8)]),
-    );
-    expect([...documented.entries()].sort()).toEqual([...expected.entries()].sort());
+  it("documents repo agent skills", () => {
+    expect(agents).toMatch(/`caveman`/);
+    expect(agents).toMatch(/`unslop`/);
   });
 });

@@ -97,21 +97,20 @@ thread goes idle so their work lands outside the FCP → TTI window.
 
 ## Agent productivity tools (speed + token reduction)
 
-The repo is set up for agent-friendly work. Skills live in `.agents/skills/` (locked in
-`skills-lock.json`); agents load them with the `skill` tool. `AGENTS.md` tells agents which ones
-to use when working here.
+The repo is set up for agent-friendly work. Skills live in `.agents/skills/`; agents load
+them with the `skill` tool. `AGENTS.md` tells agents which ones to use when working here.
 
 | Tool / skill | What it does                                                                    | How to use                                                                       |
 | ------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `Serena MCP` | Finds symbols and references across the codebase                                | Use when configured for symbol lookup, cross-file analysis, or larger refactors. |
-| `caveman`    | Token-reducing terse mode — cuts output tokens while keeping technical accuracy | Load `skill:caveman`; levels `lite / full / ultra`; `/caveman off` exits         |
+| `caveman`    | Token-reducing terse mode — cuts output tokens while keeping technical accuracy | Load `skill:caveman`; levels `lite / full / ultra`; `cave off` exits           |
 | `unslop`     | Strips AI tells / redundancy from user-visible copy, with bundled scanners      | `skill:unslop`; `scripts/banned_phrase_scan.py` etc. for audits                  |
 
-Install any community skill into the repo:
+Install the required `unslop` skill from `theclaymethod/unslop` into the repo:
 
 ```bash
 npx skills add <owner/repo> --list       # preview a repo's skills
-npx skills add <owner/repo> --skill <name> --yes   # install into .agents/skills/
+npx skills add theclaymethod/unslop --skill unslop --yes   # install into .agents/skills/
 ```
 
 Related speed tooling: `pnpm perf:matrix` (the full Lighthouse sweep), `pnpm test:perf`
